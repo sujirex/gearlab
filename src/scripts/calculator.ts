@@ -36,6 +36,10 @@ export function mount(spec: CalculatorSpec) {
 
   function render() {
     const values = read();
+    // conditional fields (mode switches)
+    root!.querySelectorAll<HTMLElement>('[data-show-id]').forEach((el) => {
+      el.hidden = !(el.dataset.showIn ?? '').split('|').includes(String(values[el.dataset.showId!]));
+    });
     // select hints (e.g. material strengths)
     root!.querySelectorAll<HTMLElement>('[data-sub-for]').forEach((h) => {
       const sel = root!.querySelector<HTMLSelectElement>(`[name="${h.dataset.subFor}"]`);
@@ -77,8 +81,19 @@ export function mount(spec: CalculatorSpec) {
       const mf = $('[data-r="meter-fill"]'); if (mf) mf.style.width = `${Math.min(100, Math.max(0, r.meter.ratio * 100))}%`;
     }
     if (dg && spec.diagram) dg.innerHTML = spec.diagram(values, r);
-    r.values.forEach((x, k) => { setText(`[data-v-label="${k}"]`, x.label); setText(`[data-v-value="${k}"]`, x.value); setText(`[data-v-unit="${k}"]`, x.unit); });
-    r.steps.forEach((s, k) => { setText(`[data-s-expr="${k}"]`, s.expr); setText(`[data-s-result="${k}"]`, s.result); });
+    for (let k = 0; k < spec.valueCount; k++) {
+      const x = r.values[k], cell = $(`[data-v-cell="${k}"]`), head = $(`[data-g-head="${k}"]`);
+      if (cell) cell.hidden = !x;
+      const g = x?.group && x.group !== r.values[k - 1]?.group ? x.group : '';
+      if (head) { head.hidden = !g; head.textContent = g; }
+      if (!x) continue;
+      setText(`[data-v-label="${k}"]`, x.label); setText(`[data-v-value="${k}"]`, x.value); setText(`[data-v-unit="${k}"]`, x.unit);
+    }
+    for (let k = 0; k < spec.stepCount; k++) {
+      const st = r.steps[k], row = $(`[data-s-row="${k}"]`);
+      if (row) row.hidden = !st;
+      if (st) { setText(`[data-s-expr="${k}"]`, st.expr); setText(`[data-s-result="${k}"]`, st.result); }
+    }
     document.dispatchEvent(new CustomEvent('gearlab:result', { detail: { key: spec.key, values, result: r } }));
   }
 

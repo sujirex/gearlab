@@ -5,7 +5,7 @@ import { SPECS } from '../calculators';
 import type { CalculatorSpec } from '../calculators/types';
 
 export function getStaticPaths() {
-  return SPECS.map((spec) => ({ params: { calc: spec.key }, props: { spec } }));
+  return SPECS.map((spec) => ({ params: { calc: spec.slug ?? spec.key }, props: { spec } }));
 }
 const { spec } = Astro.props as { spec: CalculatorSpec };
 ---

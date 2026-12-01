@@ -1,5 +1,5 @@
 ---
-import type { CalculatorSpec, Values, Result } from '../calculators/types';
+import type { CalculatorSpec, Values, Result, InputSpec } from '../calculators/types';
 
 interface Props { spec: CalculatorSpec }
 const { spec } = Astro.props;
@@ -14,14 +14,9 @@ const pct = r?.meter ? Math.round(r.meter.ratio * 100) : 0;
 const hasSide = spec.hasSide ?? !!r?.side;
 const hasMeter = spec.hasMeter ?? !!r?.meter;
 const badge = (st?: string) => (st === 'pass' ? 'PASS' : st === 'warn' ? 'CHECK' : st === 'fail' ? 'FAIL' : st === 'info' ? 'RESULT' : 'INPUT');
-// Value groups: consecutive slots with the same group label share one heading and grid
-const groups: { title?: string; slots: number[] }[] = [];
-range(spec.valueCount).forEach((k) => {
-  const g = r?.values[k]?.group;
-  const last = groups[groups.length - 1];
-  if (last && last.title === g) last.slots.push(k); else groups.push({ title: g, slots: [k] });
-});
 const svgMarkup = spec.diagram ? spec.diagram(defaults, r) : '';
+const shown = (i: InputSpec) => !i.showIf || i.showIf.in.includes(String(defaults[i.showIf.id]));
+const cond = (i: InputSpec) => (i.showIf ? { 'data-show-id': i.showIf.id, 'data-show-in': i.showIf.in.join('|'), hidden: !shown(i) } : {});
 ---
 <div class="page-head">
   <div>
@@ -42,7 +37,7 @@ const svgMarkup = spec.diagram ? spec.diagram(defaults, r) : '';
       {spec.inputs.map((i) => {
         const chip = i.callout ? <span class={`callout c${i.callout}`} aria-hidden="true">{i.callout}</span> : null;
         if (i.kind === 'number') return (
-          <label class="field">
+          <label class="field" {...cond(i)}>
             <span class="label">{chip}{i.label}</span>
             <span class="input-unit">
               <input id={`in-${i.id}`} name={i.id} type="number" inputmode="decimal" value={i.default ?? ''} min={i.min} max={i.max} step={i.step ?? 'any'} placeholder={i.placeholder} />
@@ -53,7 +48,7 @@ const svgMarkup = spec.diagram ? spec.diagram(defaults, r) : '';
           </label>
         );
         if (i.kind === 'chips') return (
-          <fieldset class="field wide">
+          <fieldset class="field wide" {...cond(i)}>
             <legend class="label">{chip}{i.label}</legend>
             <div class="chips">
               {i.options.map((o) => (
@@ -64,7 +59,7 @@ const svgMarkup = spec.diagram ? spec.diagram(defaults, r) : '';
           </fieldset>
         );
         if (i.kind === 'select') return (
-          <label class="field">
+          <label class="field" {...cond(i)}>
             <span class="label">{chip}{i.label}</span>
             <select id={`in-${i.id}`} name={i.id}>
               {i.options.map((o) => <option value={o.value} selected={o.value === i.default} data-sub={o.sub}>{o.label}</option>)}
@@ -73,7 +68,7 @@ const svgMarkup = spec.diagram ? spec.diagram(defaults, r) : '';
           </label>
         );
         return (
-          <label class="field check">
+          <label class="field check" {...cond(i)}>
             <input id={`in-${i.id}`} name={i.id} type="checkbox" checked={i.default} />
             <span class="label">{chip}{i.label}</span>
           </label>
@@ -108,24 +103,24 @@ const svgMarkup = spec.diagram ? spec.diagram(defaults, r) : '';
 
     <div class="card">
       <h2>Key values</h2>
-      {groups.map((g) => (
-        <div class="vgroup">
-          {g.title && <h3 class="vgroup-title">{g.title}</h3>}
-          <div class="values">
-            {g.slots.map((k) => (
-              <div class="value"><div class="small muted" data-v-label={k}>{r?.values[k]?.label}</div>
-                <div class="mono big"><span data-v-value={k}>{r?.values[k]?.value ?? '—'}</span> <span class="small muted" data-v-unit={k}>{r?.values[k]?.unit}</span></div></div>
-            ))}
-          </div>
-        </div>
-      ))}
+      <div class="values">
+        {range(spec.valueCount).map((k) => {
+          const x = r?.values[k];
+          const head = x?.group && x.group !== r?.values[k - 1]?.group ? x.group : '';
+          return (<>
+            <h3 class="vgroup-title" data-g-head={k} hidden={!head}>{head}</h3>
+            <div class="value" data-v-cell={k} hidden={!x}><div class="small muted" data-v-label={k}>{x?.label}</div>
+              <div class="mono big"><span data-v-value={k}>{x?.value ?? '—'}</span> <span class="small muted" data-v-unit={k}>{x?.unit}</span></div></div>
+          </>);
+        })}
+      </div>
     </div>
 
     <details class="card steps" open>
       <summary><h2>How it was calculated</h2></summary>
       <ol>
         {range(spec.stepCount).map((k) => (
-          <li><span class="n mono">{k + 1}</span><span class="mono" data-s-expr={k}>{r?.steps[k]?.expr}</span><strong class="mono" data-s-result={k}>{r?.steps[k]?.result}</strong></li>
+          <li data-s-row={k} hidden={!r?.steps[k]}><span class="n mono">{k + 1}</span><span class="mono" data-s-expr={k}>{r?.steps[k]?.expr}</span><strong class="mono" data-s-result={k}>{r?.steps[k]?.result}</strong></li>
         ))}
       </ol>
       {spec.note && <p class="note">{spec.note}</p>}
@@ -191,12 +186,12 @@ const svgMarkup = spec.diagram ? spec.diagram(defaults, r) : '';
   .meter-track { position: relative; margin: 6px 0 4px; height: 10px; border-radius: 6px; background: linear-gradient(90deg, var(--pass-tint) 0 var(--warn-at), var(--warn-tint) var(--warn-at) 100%); overflow: hidden; }
   .meter-fill { position: absolute; inset: 0 auto 0 0; border-radius: 6px; background: var(--tone); transition: width .25s var(--ease); }
   .values { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
-  .vgroup + .vgroup { margin-top: 14px; }
-  .vgroup-title { margin: 0 0 8px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .vgroup-title { grid-column: 1 / -1; margin: 6px 0 0; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
   .value { padding: 10px 12px; border-radius: var(--r-lg); background: var(--plate-2); }
   .steps summary { list-style: none; cursor: pointer; }
   .steps summary::-webkit-details-marker { display: none; }
   .steps summary h2 { display: inline; }
+  [hidden] { display: none !important; }
   .steps ol { margin: 12px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
   .steps li { display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; align-items: baseline; }
   .steps .n { color: var(--faint); }

@@ -44,32 +44,39 @@ export function mount(spec: CalculatorSpec) {
     let out;
     try { out = spec.compute(values); } catch (e) { out = { error: e instanceof Error ? e.message : 'Calculation error' }; }
     const card = $('[data-r="card"]')!;
-    card.classList.remove('pass', 'warn', 'fail');
+    card.classList.remove('pass', 'warn', 'fail', 'info');
+    const dg = $('[data-diagram]');
     if ('error' in out) {
       card.classList.add('fail');
       setText('[data-r="badge"]', 'INPUT');
       setText('[data-r="verdict"]', out.error);
       ['hero-value', 'side-value', 'meter-pct'].forEach((k) => setText(`[data-r="${k}"]`, '—'));
       ['hero-unit', 'detail', 'side-sub', 'meter-text'].forEach((k) => setText(`[data-r="${k}"]`, ''));
-      $('[data-r="meter-fill"]')!.style.width = '0%';
+      const mf = $('[data-r="meter-fill"]'); if (mf) mf.style.width = '0%';
+      if (dg && spec.diagram) dg.innerHTML = spec.diagram(values, null);
       for (let k = 0; k < spec.valueCount; k++) setText(`[data-v-value="${k}"]`, '—');
       for (let k = 0; k < spec.stepCount; k++) { setText(`[data-s-expr="${k}"]`, ''); setText(`[data-s-result="${k}"]`, ''); }
       return;
     }
     const r = out;
     card.classList.add(r.status);
-    setText('[data-r="badge"]', r.status === 'pass' ? 'PASS' : r.status === 'warn' ? 'CHECK' : 'FAIL');
+    setText('[data-r="badge"]', r.status === 'pass' ? 'PASS' : r.status === 'warn' ? 'CHECK' : r.status === 'fail' ? 'FAIL' : 'RESULT');
     setText('[data-r="verdict"]', r.verdict);
     setText('[data-r="hero-value"]', r.hero.value);
     setText('[data-r="hero-unit"]', r.hero.unit);
     setText('[data-r="detail"]', r.detail);
-    setText('[data-r="side-label"]', r.side.label);
-    setText('[data-r="side-value"]', r.side.value);
-    setText('[data-r="side-sub"]', r.side.sub);
-    setText('[data-r="meter-label"]', r.meter.label);
-    setText('[data-r="meter-pct"]', `${Math.round(r.meter.ratio * 100)} %`);
-    setText('[data-r="meter-text"]', r.meter.text);
-    $('[data-r="meter-fill"]')!.style.width = `${Math.min(100, Math.max(0, r.meter.ratio * 100))}%`;
+    if (r.side) {
+      setText('[data-r="side-label"]', r.side.label);
+      setText('[data-r="side-value"]', r.side.value);
+      setText('[data-r="side-sub"]', r.side.sub);
+    }
+    if (r.meter) {
+      setText('[data-r="meter-label"]', r.meter.label);
+      setText('[data-r="meter-pct"]', `${Math.round(r.meter.ratio * 100)} %`);
+      setText('[data-r="meter-text"]', r.meter.text);
+      const mf = $('[data-r="meter-fill"]'); if (mf) mf.style.width = `${Math.min(100, Math.max(0, r.meter.ratio * 100))}%`;
+    }
+    if (dg && spec.diagram) dg.innerHTML = spec.diagram(values, r);
     r.values.forEach((x, k) => { setText(`[data-v-label="${k}"]`, x.label); setText(`[data-v-value="${k}"]`, x.value); setText(`[data-v-unit="${k}"]`, x.unit); });
     r.steps.forEach((s, k) => { setText(`[data-s-expr="${k}"]`, s.expr); setText(`[data-s-result="${k}"]`, s.result); });
     document.dispatchEvent(new CustomEvent('gearlab:result', { detail: { key: spec.key, values, result: r } }));

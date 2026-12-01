@@ -12,6 +12,8 @@ export const shaftDesignSpec: CalculatorSpec = {
   description: 'Minimum solid shaft diameter for combined bending and torsion using the ASME code equation with shock factors, keyway allowance and margin check.',
   valueCount: 4,
   stepCount: 4,
+  hasSide: true,
+  hasMeter: true,
   inputs: [
     { kind: 'number', id: 'P', label: 'Power P', unit: 'kW', default: 50, min: 0.01, step: 0.1, callout: 1 },
     { kind: 'number', id: 'rpm', label: 'Speed n', unit: 'rpm', default: 1500, min: 1, step: 1, callout: 1 },

@@ -8,12 +8,12 @@ export interface Tool { key: string; title: string; href: string; section: strin
 export const SECTIONS = ['Gear Geometry', 'Power & Drive', 'Design & Analysis', 'Shafts & Keys', 'Bearings', 'Lubrication', 'Materials', 'Tools'] as const;
 
 export const TOOLS: Tool[] = [
-  { key: 'spur-gear', title: 'Spur Gear', href: '/spur-gear.html', section: 'Gear Geometry', status: 'legacy' },
-  { key: 'helical-gear', title: 'Helical Gear', href: '/helical-gear.html', section: 'Gear Geometry', status: 'legacy' },
-  { key: 'bevel-gear', title: 'Bevel Gear', href: '/bevel-gear.html', section: 'Gear Geometry', status: 'legacy' },
-  { key: 'worm-gear', title: 'Worm Gear', href: '/worm-gear.html', section: 'Gear Geometry', status: 'legacy' },
-  { key: 'rack-pinion', title: 'Rack & Pinion', href: '/rack-pinion.html', section: 'Gear Geometry', status: 'legacy' },
-  { key: 'profile-shift', title: 'Profile Shift', href: '/profile-shift.html', section: 'Gear Geometry', status: 'legacy' },
+  { key: 'spur-gear', title: 'Spur Gear', href: '/spur-gear.html', section: 'Gear Geometry', status: 'new' },
+  { key: 'helical-gear', title: 'Helical Gear', href: '/helical-gear.html', section: 'Gear Geometry', status: 'new' },
+  { key: 'bevel-gear', title: 'Bevel Gear', href: '/bevel-gear.html', section: 'Gear Geometry', status: 'new' },
+  { key: 'worm-gear', title: 'Worm Gear', href: '/worm-gear.html', section: 'Gear Geometry', status: 'new' },
+  { key: 'rack-pinion', title: 'Rack & Pinion', href: '/rack-pinion.html', section: 'Gear Geometry', status: 'new' },
+  { key: 'profile-shift', title: 'Profile Shift', href: '/profile-shift.html', section: 'Gear Geometry', status: 'new' },
   { key: 'power-torque', title: 'Power & Torque', href: '/power-torque.html', section: 'Power & Drive', status: 'legacy' },
   { key: 'gear-ratio', title: 'Gear Ratio', href: '/gear-ratio.html', section: 'Power & Drive', status: 'legacy' },
   { key: 'stress', title: 'Stress Analysis', href: '/stress.html', section: 'Design & Analysis', status: 'legacy', keywords: 'lewis hertz bending contact' },

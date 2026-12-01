@@ -10,7 +10,18 @@ const first = spec.compute(defaults);
 const r: Result | null = 'error' in first ? null : first;
 const err = 'error' in first ? first.error : '';
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
-const pct = r ? Math.round(r.meter.ratio * 100) : 0;
+const pct = r?.meter ? Math.round(r.meter.ratio * 100) : 0;
+const hasSide = spec.hasSide ?? !!r?.side;
+const hasMeter = spec.hasMeter ?? !!r?.meter;
+const badge = (st?: string) => (st === 'pass' ? 'PASS' : st === 'warn' ? 'CHECK' : st === 'fail' ? 'FAIL' : st === 'info' ? 'RESULT' : 'INPUT');
+// Value groups: consecutive slots with the same group label share one heading and grid
+const groups: { title?: string; slots: number[] }[] = [];
+range(spec.valueCount).forEach((k) => {
+  const g = r?.values[k]?.group;
+  const last = groups[groups.length - 1];
+  if (last && last.title === g) last.slots.push(k); else groups.push({ title: g, slots: [k] });
+});
+const svgMarkup = spec.diagram ? spec.diagram(defaults, r) : '';
 ---
 <div class="page-head">
   <div>
@@ -26,7 +37,7 @@ const pct = r ? Math.round(r.meter.ratio * 100) : 0;
 <div class="calc" data-calc={spec.key}>
   <section class="card inputs" aria-labelledby="in-title">
     <div class="card-head"><h2 id="in-title">Inputs</h2><span>Results update as you type</span></div>
-    <figure class="diagram"><slot name="diagram" /></figure>
+    <figure class="diagram">{spec.diagram ? <div data-diagram set:html={svgMarkup} /> : <slot name="diagram" />}</figure>
     <div class="fields">
       {spec.inputs.map((i) => {
         const chip = i.callout ? <span class={`callout c${i.callout}`} aria-hidden="true">{i.callout}</span> : null;
@@ -75,34 +86,39 @@ const pct = r ? Math.round(r.meter.ratio * 100) : 0;
     <div class={`card verdict ${r ? r.status : 'fail'}`} data-r="card">
       <div class="verdict-top">
         <div>
-          <span class="badge" data-r="badge">{r ? (r.status === 'pass' ? 'PASS' : r.status === 'warn' ? 'CHECK' : 'FAIL') : 'INPUT'}</span>
+          <span class="badge" data-r="badge">{badge(r?.status)}</span>
           <div class="verdict-title" data-r="verdict">{r ? r.verdict : err}</div>
           <div class="hero"><span class="mono" data-r="hero-value">{r?.hero.value ?? '—'}</span> <span class="hero-unit" data-r="hero-unit">{r?.hero.unit}</span></div>
           <div class="muted" data-r="detail">{r?.detail}</div>
         </div>
-        <div class="side">
-          <div class="muted small" data-r="side-label">{r?.side.label}</div>
-          <div class="side-value mono" data-r="side-value">{r?.side.value ?? '—'}</div>
-          <div class="muted small" data-r="side-sub">{r?.side.sub}</div>
-        </div>
+        {hasSide && <div class="side">
+          <div class="muted small" data-r="side-label">{r?.side?.label}</div>
+          <div class="side-value mono" data-r="side-value">{r?.side?.value ?? '—'}</div>
+          <div class="muted small" data-r="side-sub">{r?.side?.sub}</div>
+        </div>}
       </div>
-      <div class="meter">
-        <div class="meter-row"><span data-r="meter-label">{r?.meter.label}</span><strong class="mono" data-r="meter-pct">{r ? `${pct} %` : '—'}</strong></div>
-        <div class="meter-track" style={`--warn-at:${(r?.meter.warnAt ?? 0.8) * 100}%`}>
+      {hasMeter && <div class="meter">
+        <div class="meter-row"><span data-r="meter-label">{r?.meter?.label}</span><strong class="mono" data-r="meter-pct">{r?.meter ? `${pct} %` : '—'}</strong></div>
+        <div class="meter-track" style={`--warn-at:${(r?.meter?.warnAt ?? 0.8) * 100}%`}>
           <div class="meter-fill" data-r="meter-fill" style={`width:${Math.min(pct, 100)}%`}></div>
         </div>
-        <div class="meter-row small muted mono"><span>0</span><span data-r="meter-text">{r?.meter.text}</span><span>100 %</span></div>
-      </div>
+        <div class="meter-row small muted mono"><span>0</span><span data-r="meter-text">{r?.meter?.text}</span><span>100 %</span></div>
+      </div>}
     </div>
 
     <div class="card">
       <h2>Key values</h2>
-      <div class="values">
-        {range(spec.valueCount).map((k) => (
-          <div class="value"><div class="small muted" data-v-label={k}>{r?.values[k]?.label}</div>
-            <div class="mono big"><span data-v-value={k}>{r?.values[k]?.value ?? '—'}</span> <span class="small muted" data-v-unit={k}>{r?.values[k]?.unit}</span></div></div>
-        ))}
-      </div>
+      {groups.map((g) => (
+        <div class="vgroup">
+          {g.title && <h3 class="vgroup-title">{g.title}</h3>}
+          <div class="values">
+            {g.slots.map((k) => (
+              <div class="value"><div class="small muted" data-v-label={k}>{r?.values[k]?.label}</div>
+                <div class="mono big"><span data-v-value={k}>{r?.values[k]?.value ?? '—'}</span> <span class="small muted" data-v-unit={k}>{r?.values[k]?.unit}</span></div></div>
+            ))}
+          </div>
+        </div>
+      ))}
     </div>
 
     <details class="card steps" open>
@@ -160,6 +176,7 @@ const pct = r ? Math.round(r.meter.ratio * 100) : 0;
   .verdict { box-shadow: inset 4px 0 0 var(--tone); border-color: var(--tone-line); }
   .verdict.pass { --tone: var(--pass); --tone-line: var(--pass-line); --tone-tint: var(--pass-tint); --tone-ink: var(--pass-ink); }
   .verdict.warn { --tone: var(--warn); --tone-line: var(--warn-line); --tone-tint: var(--warn-tint); --tone-ink: var(--warn-ink); }
+  .verdict.info { --tone: var(--action); --tone-line: var(--action-line); --tone-tint: var(--action-tint); --tone-ink: var(--action); }
   .verdict.fail { --tone: var(--fail); --tone-line: var(--fail-line); --tone-tint: var(--fail-tint); --tone-ink: var(--fail-ink); }
   .verdict-top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
   .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--tone-tint); color: var(--tone-ink); font-size: 12px; font-weight: 700; letter-spacing: .04em; }
@@ -173,7 +190,9 @@ const pct = r ? Math.round(r.meter.ratio * 100) : 0;
   .meter-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
   .meter-track { position: relative; margin: 6px 0 4px; height: 10px; border-radius: 6px; background: linear-gradient(90deg, var(--pass-tint) 0 var(--warn-at), var(--warn-tint) var(--warn-at) 100%); overflow: hidden; }
   .meter-fill { position: absolute; inset: 0 auto 0 0; border-radius: 6px; background: var(--tone); transition: width .25s var(--ease); }
-  .values { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .values { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
+  .vgroup + .vgroup { margin-top: 14px; }
+  .vgroup-title { margin: 0 0 8px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
   .value { padding: 10px 12px; border-radius: var(--r-lg); background: var(--plate-2); }
   .steps summary { list-style: none; cursor: pointer; }
   .steps summary::-webkit-details-marker { display: none; }

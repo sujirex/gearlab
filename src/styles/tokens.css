@@ -19,7 +19,7 @@
   --pass: #15803D; --pass-tint: #DCFCE7; --pass-line: #BBF7D0; --pass-ink: #166534;
   --warn: #B45309; --warn-tint: #FEF3C7; --warn-line: #FDE68A; --warn-ink: #92400E;
   --fail: #B91C1C; --fail-tint: #FEE2E2; --fail-line: #FECACA; --fail-ink: #991B1B;
-  --callout-1: #6D28D9; --callout-2: #B91C1C; --callout-3: #0A0B12; --callout-4: #D97706;
+  --callout-1: #6D28D9; --callout-2: #B91C1C; --callout-3: #0A0B12; --callout-4: #D97706; --callout-5: #0891B2; --callout-6: #DB2777;
 
   --r-sm: 8px; --r-md: 10px; --r-lg: 14px; --r-xl: 16px;
   --shadow: 0 1px 2px rgba(10,11,18,.04), 0 12px 32px -16px rgba(10,11,18,.16);
@@ -35,7 +35,7 @@
   --pass: #4ADE80; --pass-tint: rgba(74,222,128,.12); --pass-line: rgba(74,222,128,.35); --pass-ink: #86EFAC;
   --warn: #FBBF24; --warn-tint: rgba(251,191,36,.12); --warn-line: rgba(251,191,36,.35); --warn-ink: #FCD34D;
   --fail: #F87171; --fail-tint: rgba(248,113,113,.12); --fail-line: rgba(248,113,113,.35); --fail-ink: #FCA5A5;
-  --callout-1: #A78BFA; --callout-2: #F87171; --callout-3: #E5E7EF; --callout-4: #FBBF24;
+  --callout-1: #A78BFA; --callout-2: #F87171; --callout-3: #E5E7EF; --callout-4: #FBBF24; --callout-5: #22D3EE; --callout-6: #F472B6;
   --shadow: 0 1px 2px rgba(0,0,0,.5), 0 16px 40px -20px rgba(0,0,0,.8);
 }
 
@@ -49,3 +49,28 @@ button, input, select { font: inherit; color: inherit; }
 .mono { font-family: var(--font-mono); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+
+/* ---- Calculator diagrams (SVG built by src/lib/svg.ts; global because the markup is injected) ---- */
+.dg { display: block; width: 100%; height: auto; max-height: 320px; font-family: var(--font-sans); }
+.dg .body { fill: var(--plate); stroke: var(--ink-2); stroke-width: 1.2; }
+.dg .body2 { fill: var(--action-tint); stroke: var(--action); stroke-width: 1.2; }
+.dg .soft { fill: none; stroke: var(--faint); stroke-width: 1; stroke-dasharray: 4 3; }
+.dg .pitch { fill: none; stroke: var(--action); stroke-width: 1.2; stroke-dasharray: 7 3 2 3; }
+.dg .axis { stroke: var(--faint); stroke-width: 1; stroke-dasharray: 10 3 2 3; fill: none; }
+.dg .line { stroke: var(--ink-2); stroke-width: 1.4; fill: none; }
+.dg .dim { stroke: var(--ink); stroke-width: 1; fill: none; }
+.dg .arrowhead { fill: var(--ink); }
+.dg .hatch { fill: var(--border-2); }
+.dg text { fill: var(--ink); font-size: 12px; }
+.dg text.mono { font-family: var(--font-mono); font-size: 11.5px; }
+.dg text.cap { fill: var(--faint); font-size: 11px; }
+.dg text.mid { text-anchor: middle; }
+.dg text.end { text-anchor: end; }
+.dg .k1 { stroke: var(--callout-1); fill: var(--callout-1); } .dg .k2 { stroke: var(--callout-2); fill: var(--callout-2); }
+.dg .k3 { stroke: var(--callout-3); fill: var(--callout-3); } .dg .k4 { stroke: var(--callout-4); fill: var(--callout-4); }
+.dg .k5 { stroke: var(--callout-5); fill: var(--callout-5); } .dg .k6 { stroke: var(--callout-6); fill: var(--callout-6); }
+.dg .dash { stroke-dasharray: 2 3; }
+.dg .stroke-only { fill: none !important; stroke-width: 2.2; }
+.dg .tag text { fill: #fff; font-size: 11px; font-weight: 700; text-anchor: middle; }
+.dg .tag.t3 text { fill: var(--bg); }
+.dg .legend { fill: var(--faint); font-size: 10.5px; }

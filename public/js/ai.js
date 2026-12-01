@@ -1,5 +1,5 @@
 /* ===== GearLab — Pinion AI Widget (internal ids keep the old forge- prefix) ===== */
-/* Floating engineering AI assistant. Injected by common.js on every page. */
+/* Floating engineering AI assistant (Pinion). Loaded by src/layouts/AppShell.astro on every page. */
 /* Calls /api/gear-ai (Cloudflare Pages Function) with page context.       */
 
 (function () {
@@ -278,8 +278,9 @@
   var scrollAnchor;
 
   function getPageInfo() {
-    var key = (window.GEARLAB_PAGE && window.GEARLAB_PAGE.key) || 'dashboard';
-    var label = (window.GEARLAB_PAGE && window.GEARLAB_PAGE.label) || 'Dashboard';
+    var ds = document.documentElement.dataset || {};
+    var key = ds.pageKey || (window.GEARLAB_PAGE && window.GEARLAB_PAGE.key) || 'dashboard';
+    var label = ds.pageLabel || (window.GEARLAB_PAGE && window.GEARLAB_PAGE.label) || 'Dashboard';
     return { key: key, label: label };
   }
 

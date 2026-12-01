@@ -1,0 +1,165 @@
+---
+import AppShell from '../layouts/AppShell.astro';
+import { toolsBySection, TOOLS } from '../data/registry';
+import { TOOL_INFO } from '../data/tool-info';
+
+const groups = toolsBySection();
+const live = TOOLS.filter((t) => t.status !== 'soon' && t.section !== 'Tools').length;
+const soon = TOOLS.filter((t) => t.status === 'soon').length;
+const byKey = Object.fromEntries(TOOLS.map((t) => [t.key, t]));
+// The usual order of a gearbox design, each step linking to its calculator
+const WORKFLOW = [
+  { key: 'power-torque', what: 'Torque from power and speed' },
+  { key: 'service', what: 'Duty → service factor Kₐ' },
+  { key: 'gear-ratio', what: 'Stages and tooth counts' },
+  { key: 'spur-gear', what: 'Gear geometry' },
+  { key: 'stress', what: 'Bending and contact check' },
+  { key: 'shaft-design', what: 'Shaft diameter' },
+  { key: 'keyway-stress', what: 'Key size and length' },
+  { key: 'critical-speed', what: 'Whirling speed' },
+];
+const icon = (k: string) => TOOL_INFO[k]?.icon ?? '';
+---
+<AppShell title="Gear design calculators" description="GearLab — gear and gearbox engineering calculators with live diagrams: gear geometry, power and torque, gear ratio, stress analysis, service factor, shafts and keys." pageKey="dashboard">
+  <section class="hero">
+    <div class="hero-text">
+      <img src="/favicon.svg" alt="" width="56" height="56" class="emblem" />
+      <h1><span class="grad">Gear</span>Lab</h1>
+      <p>Engineering calculators for gearbox design, analysis and selection — every result with a diagram and the working shown.</p>
+      <div class="hero-actions">
+        <button type="button" class="btn primary" data-focus-search>Find a calculator <kbd>/</kbd></button>
+        <a class="btn" href="/guide.html">Reference guide</a>
+      </div>
+      <p class="counts">{live} calculators · {soon} coming soon · free, no sign-in</p>
+    </div>
+    <form class="quick card" data-quick aria-labelledby="q-title">
+      <h2 id="q-title">Quick torque</h2>
+      <label>Power <span class="iu"><input name="P" type="number" inputmode="decimal" min="0" step="0.1" value="75" /><span>kW</span></span></label>
+      <label>Speed <span class="iu"><input name="n" type="number" inputmode="decimal" min="1" step="1" value="1450" /><span>rpm</span></span></label>
+      <div class="q-out"><span class="small muted">Torque T = 9549.3 · P / n</span><strong class="mono" data-q-out>493.9</strong><span class="muted">N·m</span></div>
+      <a class="small" href="/power-torque.html" data-q-link>Open in Power &amp; Torque with forces →</a>
+    </form>
+  </section>
+
+  <section class="recent" data-recent hidden aria-labelledby="r-title">
+    <h2 id="r-title" class="sec-title">Recently used</h2>
+    <div class="chips" data-recent-list></div>
+  </section>
+
+  <section aria-labelledby="w-title">
+    <h2 id="w-title" class="sec-title">Typical design workflow</h2>
+    <ol class="flow">
+      {WORKFLOW.map((w, i) => (
+        <li><a href={byKey[w.key].href} class="card flow-step">
+          <span class="step mono">{i + 1}</span>
+          <span><strong>{byKey[w.key].title}</strong><small>{w.what}</small></span>
+        </a></li>
+      ))}
+    </ol>
+  </section>
+
+  {groups.map((g) => (
+    <section aria-labelledby={`s-${g.section}`} id={g.section.toLowerCase().replace(/[^a-z]+/g, '-')}>
+      <h2 id={`s-${g.section}`} class="sec-title">{g.section}</h2>
+      <div class="grid">
+        {g.tools.map((t) => t.status === 'soon' ? (
+          <div class="card tool soon" aria-disabled="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" set:html={icon(t.key)} />
+            <div><strong>{t.title} <span class="badge-soon">Soon</span></strong><p>{TOOL_INFO[t.key]?.desc}</p></div>
+          </div>
+        ) : (
+          <a class="card tool" href={t.href}>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" set:html={icon(t.key)} />
+            <div><strong>{t.title}</strong><p>{TOOL_INFO[t.key]?.desc}</p></div>
+          </a>
+        ))}
+      </div>
+    </section>
+  ))}
+</AppShell>
+
+<script>
+  // Quick torque
+  const form = document.querySelector<HTMLFormElement>('[data-quick]');
+  const out = document.querySelector<HTMLElement>('[data-q-out]');
+  const link = document.querySelector<HTMLAnchorElement>('[data-q-link]');
+  const update = () => {
+    if (!form || !out || !link) return;
+    const P = Number(form.P.value), n = Number(form.n.value);
+    const ok = form.P.value !== '' && form.n.value !== '' && P > 0 && n > 0;
+    out.textContent = ok ? (9549.3 * P / n).toLocaleString('en-IN', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '—';
+    link.href = ok ? `/power-torque.html?solve=T&P=${P}&pu=kw&n=${n}` : '/power-torque.html';
+  };
+  form?.addEventListener('input', update);
+  form?.addEventListener('submit', (e) => e.preventDefault());
+  update();
+
+  // Search button focuses the app-bar search
+  document.querySelector('[data-focus-search]')?.addEventListener('click', () => document.getElementById('tool-search')?.focus());
+
+  // Recently used (saved by the calculator pages in this browser)
+  try {
+    const list = JSON.parse(localStorage.getItem('gl-recent') || '[]') as { key: string; title: string; href: string }[];
+    const box = document.querySelector<HTMLElement>('[data-recent-list]');
+    const valid = list.filter((x) => x && typeof x.title === 'string' && typeof x.href === 'string' && /^\/[a-z0-9-]+\.html$/.test(x.href));
+    if (box && valid.length) {
+      for (const x of valid) {
+        const a = document.createElement('a');
+        a.className = 'chip'; a.href = x.href; a.textContent = x.title;
+        box.appendChild(a);
+      }
+      document.querySelector<HTMLElement>('[data-recent]')!.hidden = false;
+    }
+  } catch { /* storage unavailable */ }
+</script>
+
+<style>
+  .hero { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(260px, 1fr); gap: 20px; align-items: stretch; margin-bottom: 28px; }
+  .hero-text { position: relative; padding: 26px 26px 22px; border-radius: var(--r-xl); border: 1px solid var(--border); background:
+    radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, #7C3AED 12%, transparent), transparent 55%),
+    radial-gradient(90% 120% at 0% 100%, color-mix(in srgb, #0891B2 10%, transparent), transparent 60%), var(--card); }
+  .emblem { display: block; margin-bottom: 10px; }
+  h1 { margin: 0; font-size: 40px; letter-spacing: -.03em; line-height: 1.05; }
+  .grad { background: linear-gradient(90deg, #0891B2, #2563EB 35%, #7C3AED 70%, #DB2777); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero-text p { margin: 10px 0 0; color: var(--muted); max-width: 52ch; font-size: 15px; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: var(--r-md); border: 1px solid var(--border); background: var(--card); color: var(--ink-2); font-weight: 600; font-size: 13.5px; cursor: pointer; }
+  .btn:hover { border-color: var(--action-line); color: var(--action); }
+  .btn.primary { background: var(--action); border-color: var(--action); color: var(--on-action); }
+  .btn.primary:hover { background: var(--action-hover); color: var(--on-action); }
+  kbd { font-family: var(--font-mono); font-size: 11px; border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: 5px; padding: 0 5px; }
+  .counts { font-size: 12px !important; color: var(--faint) !important; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--r-xl); }
+  .quick { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+  .quick h2 { margin: 0; font-size: 14px; }
+  .quick label { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+  .iu { display: flex; border: 1px solid var(--border-2); border-radius: var(--r-md); overflow: hidden; }
+  .iu:focus-within { border-color: var(--action); box-shadow: 0 0 0 3px var(--action-tint); }
+  .iu input { flex: 1; min-width: 0; height: 42px; border: 0; padding: 0 12px; background: transparent; font-family: var(--font-mono); font-size: 15px; outline: none; }
+  .iu span { display: flex; align-items: center; padding: 0 12px; background: var(--plate); color: var(--muted); font-weight: 500; }
+  .q-out { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; padding: 10px 12px; border-radius: var(--r-lg); background: var(--action-tint); }
+  .q-out .small { flex-basis: 100%; }
+  .q-out strong { font-size: 28px; color: var(--action); }
+  .sec-title { margin: 26px 0 10px; font-size: 11.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips :global(.chip) { padding: 7px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--card); font-size: 13px; font-weight: 600; color: var(--ink-2); }
+  .chips :global(.chip:hover) { border-color: var(--action-line); color: var(--action); }
+  .flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+  .flow-step { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; color: var(--ink); height: 100%; box-sizing: border-box; }
+  .flow-step:hover { border-color: var(--action-line); }
+  .step { flex: 0 0 24px; height: 24px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; background: var(--action-tint); color: var(--action); font-size: 12px; font-weight: 700; }
+  .flow-step strong { display: block; font-size: 13.5px; }
+  .flow-step small { color: var(--faint); font-size: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .tool { display: flex; gap: 12px; padding: 14px 16px; color: var(--ink); }
+  .tool svg { flex: 0 0 22px; color: var(--action); margin-top: 2px; }
+  .tool strong { font-size: 14px; }
+  .tool p { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+  a.tool:hover { border-color: var(--action-line); box-shadow: 0 4px 18px -10px color-mix(in srgb, var(--action) 50%, transparent); }
+  .tool.soon { opacity: .62; }
+  .tool.soon svg { color: var(--faint); }
+  .badge-soon { margin-left: 6px; font-size: 10px; font-weight: 700; letter-spacing: .04em; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--warn-line); color: var(--warn-ink); background: var(--warn-tint); vertical-align: 2px; }
+  .small { font-size: 12px; } .muted { color: var(--muted); }
+  [hidden] { display: none !important; }
+  @media (max-width: 760px) { .hero { grid-template-columns: 1fr; } h1 { font-size: 34px; } }
+</style>

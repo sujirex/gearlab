@@ -97,6 +97,13 @@ export function mount(spec: CalculatorSpec) {
     document.dispatchEvent(new CustomEvent('gearlab:result', { detail: { key: spec.key, values, result: r } }));
   }
 
+  // Remember recently used calculators for the home page (per browser; storage may be unavailable)
+  try {
+    const KEY = 'gl-recent', me = { key: spec.key, title: spec.title, href: location.pathname };
+    const list = JSON.parse(localStorage.getItem(KEY) || '[]') as typeof me[];
+    localStorage.setItem(KEY, JSON.stringify([me, ...list.filter((x) => x && x.key !== me.key)].slice(0, 6)));
+  } catch { /* private mode or storage blocked */ }
+
   root.addEventListener('input', render);
   root.addEventListener('change', render);
   render();

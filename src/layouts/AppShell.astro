@@ -9,7 +9,7 @@ const activeSection = groups.find((g) => g.tools.some((t) => t.key === pageKey))
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z]+/g, '-');
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en" data-page-key={pageKey} data-page-label={title}>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
@@ -20,13 +20,7 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z]+/g, '-');
   <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
   <meta name="theme-color" content="#FBFBFD" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#07080D" media="(prefers-color-scheme: dark)" />
-  <script is:inline>
-    (function () {
-      var t = null; try { t = localStorage.getItem('gearlab-theme'); } catch (e) {}
-      if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      document.documentElement.setAttribute('data-theme', t);
-    })();
-  </script>
+  <script is:inline src="/js/theme-init.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -78,9 +72,6 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z]+/g, '-');
     <main id="main" class="main"><slot /></main>
   </div>
 
-  <script is:inline define:vars={{ pageKey, pageTitle: title }}>
-    window.GEARLAB_PAGE = { key: pageKey, label: pageTitle };
-  </script>
   <script is:inline src="/js/ai.js" defer></script>
   <script>
     import { initShell } from '../scripts/shell';

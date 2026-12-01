@@ -153,15 +153,42 @@ const MODEL = '@cf/meta/llama-3.1-8b-instruct-fp8-fast'
 const MAX_MESSAGES = 10      // only the most recent turns are sent to the model
 const MAX_CHARS    = 2000    // per message
 
-const JSON_HEADERS = { 'Content-Type': 'application/json' }
+const MAX_BODY = 32 * 1024   // bytes; 10 messages × 2000 chars fits easily
+
+// Browsers on other sites must not spend this site's AI allowance
+const ALLOWED_HOSTS = /^(gearlab\.sujikumar\.com|([a-z0-9-]+\.)?gearlab-2br\.pages\.dev|localhost(:\d+)?|127\.0\.0\.1(:\d+)?)$/
+
+const JSON_HEADERS = {
+  'Content-Type': 'application/json; charset=utf-8',
+  'Cache-Control': 'no-store',
+  'X-Content-Type-Options': 'nosniff',
+}
 const reply = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: JSON_HEADERS })
 
 export const onRequestPost = async (context) => {
   const { request, env } = context
 
+  // Same-site browser requests only: a cross-site page cannot set Origin to ours
+  const origin = request.headers.get('Origin')
+  if (origin) {
+    let host = ''
+    try { host = new URL(origin).host } catch (e) { host = '' }
+    if (!ALLOWED_HOSTS.test(host) || host !== new URL(request.url).host) {
+      return reply({ error: 'Forbidden' }, 403)
+    }
+  }
+  // JSON only: blocks "simple" cross-site form/text posts that skip the CORS preflight
+  if (!(request.headers.get('Content-Type') || '').toLowerCase().startsWith('application/json')) {
+    return reply({ error: 'Unsupported content type' }, 415)
+  }
+  const declared = Number(request.headers.get('Content-Length') || 0)
+  if (declared > MAX_BODY) return reply({ error: 'Request too large' }, 413)
+
   try {
-    const { messages, page } = await request.json()
+    const raw = await request.text()
+    if (raw.length > MAX_BODY) return reply({ error: 'Request too large' }, 413)
+    const { messages, page } = JSON.parse(raw)
 
     if (!Array.isArray(messages) || messages.length === 0) {
       return reply({ error: 'Invalid messages' }, 400)

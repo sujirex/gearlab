@@ -31,8 +31,8 @@ export const TOOLS: Tool[] = [
   { key: 'churning-loss', title: 'Churning Loss', href: '#', section: 'Lubrication', status: 'soon' },
   { key: 'material-sel', title: 'Material Selector', href: '#', section: 'Materials', status: 'soon' },
   { key: 'hardness-conv', title: 'Hardness Converter', href: '#', section: 'Materials', status: 'soon' },
-  { key: 'unit-conv', title: 'Unit Converter', href: '/unit-converter.html', section: 'Tools', status: 'legacy' },
-  { key: 'guide', title: 'Guide', href: '/guide.html', section: 'Tools', status: 'legacy' },
+  { key: 'unit-conv', title: 'Unit Converter', href: '/unit-converter.html', section: 'Tools', status: 'new' },
+  { key: 'guide', title: 'Guide', href: '/guide.html', section: 'Tools', status: 'new' },
 ];
 
 export const toolsBySection = () =>

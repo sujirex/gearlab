@@ -18,7 +18,7 @@ export const powerTorqueSpec: CalculatorSpec = {
     { kind: 'chips', id: 'solve', label: 'Find', default: 'T', options: [
       { value: 'T', label: 'Torque', sub: 'from power + speed' }, { value: 'P', label: 'Power', sub: 'from torque + speed' }, { value: 'n', label: 'Speed', sub: 'from power + torque' } ] },
     { kind: 'number', id: 'P', label: 'Power P', unit: 'kW / HP', default: 75, min: 0, step: 0.1, callout: 1, showIf: { id: 'solve', in: ['T', 'n'] } },
-    { kind: 'select', id: 'pu', label: 'Power unit', default: 'kw', options: [{ value: 'kw', label: 'kW' }, { value: 'hp', label: 'HP (metric 0.7457 kW)' }], showIf: { id: 'solve', in: ['T', 'n'] } },
+    { kind: 'select', id: 'pu', label: 'Power unit', default: 'kw', options: [{ value: 'kw', label: 'kW' }, { value: 'hp', label: 'hp — mechanical (745.7 W)' }], showIf: { id: 'solve', in: ['T', 'n'] } },
     { kind: 'number', id: 'T', label: 'Torque T', unit: 'in unit', default: 494, min: 0, step: 0.1, callout: 3, showIf: { id: 'solve', in: ['P', 'n'] } },
     { kind: 'select', id: 'tu', label: 'Torque unit', default: 'nm', options: [{ value: 'nm', label: 'N·m' }, { value: 'kgfm', label: 'kgf·m' }, { value: 'lbft', label: 'lb·ft' }], showIf: { id: 'solve', in: ['P', 'n'] } },
     { kind: 'number', id: 'n', label: 'Speed n', unit: 'rpm', default: 1450, min: 0, step: 1, callout: 2, showIf: { id: 'solve', in: ['T', 'P'] } },
@@ -46,7 +46,7 @@ export const powerTorqueSpec: CalculatorSpec = {
       side: { label: 'Tangential force Ft', value: r.Ft === null ? '—' : f(r.Ft, 0), sub: 'N at the pitch circle' },
       values: [
         { group: 'Power', label: 'Power', value: f(r.kW, 2), unit: 'kW' },
-        { group: 'Power', label: 'Power', value: f(r.hp, 2), unit: 'HP' },
+        { group: 'Power', label: 'Power (mechanical)', value: f(r.hp, 2), unit: 'hp' },
         { group: 'Torque', label: 'Torque', value: f(r.Nm, 1), unit: 'N·m' },
         { group: 'Torque', label: 'Torque', value: f(r.kgfm, 3), unit: 'kgf·m' },
         { group: 'Torque', label: 'Torque', value: f(r.lbft, 2), unit: 'lb·ft' },
@@ -92,7 +92,7 @@ export const powerTorqueSpec: CalculatorSpec = {
     o += text(W - 8, H - 6, 'schematic · forces act on the driven gear tooth', 'legend end');
     return svg(W, H, 'Motor driving a shaft and gear: power, speed and torque with the tooth forces at the pitch circle', o);
   },
-  note: 'T [N·m] = 9549.3 × P [kW] / n [rpm]. HP here is metric-equivalent 0.7457 kW (mechanical HP). Tooth forces assume a spur gear; for helical gears add the axial force Fa = Ft·tan β.',
+  note: 'T [N·m] = 9549.3 × P [kW] / n [rpm]. hp here is mechanical (imperial) horsepower = 0.7457 kW; metric hp (PS) = 0.7355 kW — see Unit Converter. Tooth forces assume a spur gear; for helical gears add the axial force Fa = Ft·tan β.',
   next: [{ href: '/gear-ratio.html', label: 'Next: gear ratio' }, { href: '/shaft-design.html', label: 'Next: shaft design' }],
 };
 

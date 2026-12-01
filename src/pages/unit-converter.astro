@@ -1,0 +1,62 @@
+---
+import AppShell from '../layouts/AppShell.astro';
+import { QUANTITIES } from '../lib/units';
+---
+<AppShell title="Unit Converter" description="Engineering unit converter for power (kW, metric and mechanical hp), torque, rotational speed, length, force and pressure or stress." pageKey="unit-conv" crumb="Tools">
+  <div class="page-head">
+    <div>
+      <h1>Unit Converter</h1>
+      <p>Type in any field — the other units in that card update instantly</p>
+    </div>
+    <button type="button" class="btn" data-clear>Clear all</button>
+  </div>
+  <div class="grid" data-units>
+    {QUANTITIES.map((q) => (
+      <section class="card" data-q={q.id} aria-labelledby={`q-${q.id}`}>
+        <h2 id={`q-${q.id}`}>{q.title}</h2>
+        {q.units.map((u) => (
+          <label class="row">
+            <span class="iu"><input type="number" inputmode="decimal" step="any" data-u={u.id} aria-label={`${q.title} in ${u.name}`} /><span class="u mono">{u.label}</span></span>
+            <span class="name">{u.name}</span>
+          </label>
+        ))}
+      </section>
+    ))}
+  </div>
+  <p class="note">Horsepower differs by country: metric hp (PS) = 735.5 W; mechanical (imperial) hp = 745.7 W. GearLab's Power &amp; Torque page uses mechanical hp.</p>
+</AppShell>
+
+<script>
+  import { QUANTITIES, convert, sig } from '../lib/units';
+  const root = document.querySelector<HTMLElement>('[data-units]');
+  root?.addEventListener('input', (e) => {
+    const input = e.target as HTMLInputElement;
+    const card = input.closest<HTMLElement>('[data-q]');
+    const q = QUANTITIES.find((x) => x.id === card?.dataset.q);
+    if (!q || !card) return;
+    const fields = card.querySelectorAll<HTMLInputElement>('[data-u]');
+    if (input.value.trim() === '') { fields.forEach((f) => { if (f !== input) f.value = ''; }); return; }
+    const out = convert(q, input.dataset.u!, Number(input.value));
+    if (!out) return;
+    fields.forEach((f) => { if (f !== input) f.value = sig(out[f.dataset.u!]); });
+  });
+  document.querySelector('[data-clear]')?.addEventListener('click', () => root?.querySelectorAll<HTMLInputElement>('input').forEach((i) => { i.value = ''; }));
+</script>
+
+<style>
+  .page-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 18px; }
+  h1 { margin: 0; font-size: 26px; letter-spacing: -.02em; }
+  .page-head p { margin: 4px 0 0; color: var(--muted); }
+  .btn { height: 38px; padding: 0 14px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--card); font-weight: 600; font-size: 13px; color: var(--ink-2); cursor: pointer; }
+  .btn:hover { border-color: var(--action-line); color: var(--action); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--r-xl); padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+  h2 { margin: 0 0 4px; font-size: 14px; }
+  .row { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 10px; align-items: center; }
+  .iu { display: flex; border: 1px solid var(--border-2); border-radius: var(--r-md); overflow: hidden; }
+  .iu:focus-within { border-color: var(--action); box-shadow: 0 0 0 3px var(--action-tint); }
+  .iu input { flex: 1; min-width: 0; height: 40px; border: 0; padding: 0 10px; background: transparent; font-family: var(--font-mono); font-size: 14px; outline: none; }
+  .u { display: flex; align-items: center; min-width: 64px; justify-content: center; padding: 0 8px; background: var(--plate); color: var(--muted); font-size: 12px; }
+  .name { font-size: 12px; color: var(--faint); }
+  .note { margin-top: 16px; font-size: 12px; color: var(--faint); }
+</style>

@@ -51,6 +51,10 @@ RESPONSE FORMAT — follow strictly:
 * **Gear Ratio** — Multi-stage ratio, output speed, total reduction, train efficiency
 * **Stress Analysis** — Lewis bending stress (AGMA), Hertz contact stress (ISO 6336) with all K-factors
 * **Service Factor** — KA selection by application type and daily hours
+* **Shaft Design** — ASME combined bending + torsion minimum diameter, Km/Kt shock factors, keyway allowance
+* **Keyway Stress** — DIN 6885 key selection, key shear and hub bearing pressure, required key length
+* **Torsional Stiffness** — GJ/L stiffness, twist per metre, torsional natural frequency of a disc on a shaft
+* **Critical Speed** — first whirling speed (Rayleigh for masses + Dunkerley for shaft mass), operating ratio
 
 ## CORE GEAR FORMULAS
 Module: **m = d / z = p / π**

@@ -60,10 +60,10 @@ const NAV = [
   { key:'bearing-load',     href:'#', icon:'load',    label:'Bearing Load Analysis',soon:true },
   { key:'shaft-align',      href:'#', icon:'align',   label:'Shaft Alignment',      soon:true },
   // Shafts & Keys
-  { key:'shaft-design',     href:'#', icon:'shaft',   label:'Shaft Design',         section:'Shafts & Keys',soon:true },
-  { key:'critical-speed',   href:'#', icon:'vibrate', label:'Critical Speed',       soon:true },
-  { key:'keyway-stress',    href:'#', icon:'key',     label:'Keyway Stress',        soon:true },
-  { key:'torsional-stiff',  href:'#', icon:'twist',   label:'Torsional Stiffness',  soon:true },
+  { key:'shaft-design',     href:'shaft-design.html', icon:'shaft',   label:'Shaft Design',         section:'Shafts & Keys' },
+  { key:'critical-speed',   href:'critical-speed.html', icon:'vibrate', label:'Critical Speed' },
+  { key:'keyway-stress',    href:'keyway-stress.html', icon:'key',     label:'Keyway Stress' },
+  { key:'torsional-stiff',  href:'torsional-stiffness.html', icon:'twist',   label:'Torsional Stiffness' },
   // Materials
   { key:'material-sel',     href:'#', icon:'material',label:'Material Selector',    section:'Materials',   soon:true },
   { key:'hardness-conv',    href:'#', icon:'hardness',label:'Hardness Converter',   soon:true },

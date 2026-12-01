@@ -17,6 +17,10 @@
     'power-torque':  ['📐 How is tangential force related to torque?', '⚙ What is pitch-line velocity and why does it matter?', '🔩 How do I calculate axial force on helical gears?'],
     'gear-ratio':    ['📐 Maximum ratio per stage for spur gears?', '⚙ How to split ratio across multiple stages?', '🔩 Why does ratio affect efficiency?'],
     'stress':        ['📐 My bending stress is too high — fix?', '⚙ What KA value for a marine gearbox?', '🔩 Lewis vs ISO 6336 — what is the difference?'],
+    'shaft-design':    ['📐 What Km and Kt should I use for shock loads?', '⚙ Why reduce allowable shear for a keyway?', '🔩 Which shaft steel for a marine gearbox?'],
+    'keyway-stress':   ['📐 Why does key bearing pressure usually govern?', '⚙ When should I use two keys or a spline?', '🔩 What allowable pressure for a cast iron hub?'],
+    'torsional-stiff': ['📐 What twist per metre is acceptable?', '⚙ Why does a hollow shaft save weight?', '🔩 How do I avoid torsional resonance?'],
+    'critical-speed':  ['📐 What is a safe margin from critical speed?', '⚙ How do bearings affect critical speed?', '🔩 Can a shaft run above its critical speed?'],
     'service':       ['📐 KA for ship auxiliary drives?', '⚙ What daily hours affect service factor?', '🔩 How does shock loading change KA?'],
   };
 

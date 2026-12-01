@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"/>
+  <meta name="author" content="Suji Kumar C" /><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Shaft Design Calculator (ASME) — GearLab</title>
+<meta name="description" content="Minimum solid shaft diameter for combined bending and torsion using the ASME code equation with shock factors, keyway allowance and safety factor check."/>
+<link rel="icon" href="favicon.svg"/>
+<meta name="theme-color" content="#FBFBFD" media="(prefers-color-scheme: light)"/>
+<meta name="theme-color" content="#07080D" media="(prefers-color-scheme: dark)"/>
+<link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin/>
+<link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+<script src="js/common.js"></script>
+<script>buildNav('shaft-design');</script>
+<script src="js/shaft-calc.js"></script>
+<div class="main-content">
+  <div class="page-header"><div>
+    <h1 class="page-title">Shaft Design</h1>
+    <div class="page-sub">Minimum diameter for combined bending + torsion — ASME code equation with shock &amp; fatigue factors</div>
+  </div></div>
+
+  <div class="calc-grid">
+    <!-- INPUT PANEL -->
+    <div>
+      <div class="card card-body input-panel">
+        <div class="field-group">
+          <div class="field-label">Transmitted Power (P)</div>
+          <div class="field-row">
+            <input type="number" id="inp-power" value="50" min="0.01" step="0.1"/>
+            <div class="field-unit">kW</div>
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="field-label">Shaft Speed (n)</div>
+          <div class="field-row">
+            <input type="number" id="inp-rpm" value="1500" min="1" step="1"/>
+            <div class="field-unit">RPM</div>
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="field-label">Max Bending Moment (M) <span>— from Bearing Load Analysis</span></div>
+          <div class="field-row">
+            <input type="number" id="inp-m" value="600" min="0" step="1"/>
+            <div class="field-unit">N·m</div>
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="field-label">Load Type</div>
+          <select id="inp-load"><option value="steady" selected>Gradually applied / steady (Km 1.5, Kt 1.0)</option><option value="minor">Sudden, minor shock (Km 1.75, Kt 1.25)</option><option value="heavy">Sudden, heavy shock (Km 2.5, Kt 2.25)</option></select>
+        </div>
+        <div class="field-group">
+          <div class="field-label">Shaft Material</div>
+          <select id="inp-mat"><option value="s275">S275 / Mild steel</option><option value="c45" selected>C45 / EN8 — Normalised</option><option value="c45qt">C45 / EN8 — Hardened &amp; Tempered</option><option value="crmo">42CrMo4 / EN19 — Q&amp;T</option><option value="nicrmo">34CrNiMo6 / EN24 — Q&amp;T</option><option value="mncr">20MnCr5 — Case hardened (core)</option></select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="inp-key" checked style="width:auto"/> Keyway at the critical section (−25% allowable)</label>
+        </div>
+        <div class="field-group">
+          <div class="field-label">Selected Diameter <span>— optional, blank = next standard</span></div>
+          <div class="field-row">
+            <input type="number" id="inp-dsel" value="" min="1" step="1"/>
+            <div class="field-unit">mm</div>
+          </div>
+        </div>
+        <button class="btn-calc" id="btn-calc">Design Shaft</button>
+        <button class="btn-calc" id="btn-clear" style="background:var(--bg-card);color:var(--text-muted);border:1px solid var(--border);margin-top:6px">Clear Results</button>
+      </div>
+    </div>
+
+    <!-- RESULTS PANEL -->
+    <div>
+      <div class="card card-body">
+        <div class="result-section-title">Loads</div>
+        <div class="result-grid">
+          <div class="result-item" id="r-T-item">
+            <div class="result-label">Torque (T)</div>
+            <div><span class="result-value" id="r-T">—</span><span class="result-unit">N·m</span></div>
+          </div>
+          <div class="result-item" id="r-M-item">
+            <div class="result-label">Bending Moment (M)</div>
+            <div><span class="result-value" id="r-M">—</span><span class="result-unit">N·m</span></div>
+          </div>
+          <div class="result-item" id="r-km-item">
+            <div class="result-label">Shock Factors Km / Kt</div>
+            <div><span class="result-value" id="r-km">—</span><span class="result-unit"></span></div>
+          </div>
+          <div class="result-item" id="r-teq-item">
+            <div class="result-label">Equivalent Torque (Tₑ)</div>
+            <div><span class="result-value" id="r-teq">—</span><span class="result-unit">N·m</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="card card-body mt-16">
+        <div class="result-section-title">Shaft Size</div>
+        <div class="result-grid">
+          <div class="result-item" id="r-tau-item">
+            <div class="result-label">Allowable Shear (τ)</div>
+            <div><span class="result-value" id="r-tau">—</span><span class="result-unit">MPa</span></div>
+          </div>
+          <div class="result-item" id="r-dmin-item">
+            <div class="result-label">Minimum Diameter</div>
+            <div><span class="result-value" id="r-dmin">—</span><span class="result-unit">mm</span></div>
+          </div>
+          <div class="result-item highlight" id="r-dsel-item">
+            <div class="result-label">Selected Diameter</div>
+            <div><span class="result-value" id="r-dsel">—</span><span class="result-unit">mm</span></div>
+          </div>
+          <div class="result-item" id="r-tact-item">
+            <div class="result-label">Actual Shear at Selected d</div>
+            <div><span class="result-value" id="r-tact">—</span><span class="result-unit">MPa</span></div>
+          </div>
+          <div class="result-item highlight" id="r-sf-item">
+            <div class="result-label">Margin (τ allow / τ actual)</div>
+            <div><span class="result-value" id="r-sf">—</span><span class="result-unit"></span></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="status-banner" class="card card-body mt-16" style="display:none">
+        <div id="status-content"></div>
+      </div>
+
+      <div class="card card-body mt-16">
+        <div class="formula-block">
+          <div class="formula-title">Formulas</div>
+          <div class="formula-row"><span class="formula-label">Torque</span><span class="formula-expr">T = 9549.3 × P / n</span></div>
+          <div class="formula-row"><span class="formula-label">Equivalent torque</span><span class="formula-expr">Tₑ = √((Km·M)² + (Kt·T)²)</span></div>
+          <div class="formula-row"><span class="formula-label">Allowable shear (ASME)</span><span class="formula-expr">τ = min(0.30·Sy, 0.18·Su) × 0.75 if keyway</span></div>
+          <div class="formula-row"><span class="formula-label">Minimum diameter</span><span class="formula-expr">d³ = 16·Tₑ / (π·τ)</span></div>
+          <div class="formula-row"><span class="formula-label">Margin</span><span class="formula-expr">τ / τ actual ≥ 1.0</span></div>
+        </div>
+        <div class="formula-block mt-16">
+          <div class="formula-title">ASME shock and fatigue factors (rotating shaft)</div>
+          <table class="formula-table">
+            <thead><tr><th>Load type</th><th>Km (bending)</th><th>Kt (torsion)</th></tr></thead>
+            <tbody><tr><td>Gradually applied / steady</td><td>1.5</td><td>1.0</td></tr><tr><td>Suddenly applied, minor shock</td><td>1.5 – 2.0</td><td>1.0 – 1.5</td></tr><tr><td>Suddenly applied, heavy shock</td><td>2.0 – 3.0</td><td>1.5 – 3.0</td></tr></tbody>
+          </table>
+        </div>
+        <div style="font-size:11.5px;color:var(--text-muted);margin-top:14px;line-height:1.5">The ASME code equation gives a static-strength size including shock and fatigue factors. For critical marine shafting, also check fatigue (e.g. DE-Goodman with stress concentration), deflection, critical speed and the classification society rules (IRS / BV / DNV / LR). Material strengths are <b>typical values</b> for the grade and heat treatment. Confirm from the material certificate / datasheet and the applicable classification rules before manufacture.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function v(id) { const el = document.getElementById(id); if (!el) return null; if (el.type === 'checkbox') return el.checked; if (el.tagName === 'SELECT') return el.value; const x = parseFloat(el.value); return isNaN(x) ? null : x; }
+function set(id, val, d) { const el = document.getElementById(id); if (!el) return; el.textContent = (val === null || val === undefined || (typeof val === 'number' && (!isFinite(val)))) ? '—' : (typeof val === 'number' ? parseFloat(val.toFixed(d === undefined ? 2 : d)) : val); }
+function mark(id, state) { const el = document.getElementById(id + '-item'); if (!el) return; el.classList.remove('sf-ok','sf-warn','sf-fail'); if (state) el.classList.add('sf-' + state); }
+function banner(ok, title, detail) {
+  const b = document.getElementById('status-banner'), c = document.getElementById('status-content');
+  b.style.display = 'block';
+  c.innerHTML = '<div style="color:var(' + (ok === true ? '--pass' : ok === 'warn' ? '--warn' : '--fail') + ');font-weight:700;font-size:15px">' + title + '</div><div style="font-size:12px;color:var(--text-muted);margin-top:4px">' + detail + '</div>';
+}
+function clearResults() { ["r-T", "r-M", "r-km", "r-teq", "r-tau", "r-dmin", "r-dsel", "r-tact", "r-sf"].forEach(id => { set(id, null); mark(id, null); }); document.getElementById('status-banner').style.display = 'none'; }
+
+function calc(showToast = false) {
+  clearResults();
+  const P = v('inp-power'), n = v('inp-rpm'), M = v('inp-m');
+  if (!P || !n || M === null) return;
+  const L = ShaftCalc.ASME_LOADS[v('inp-load')];
+  const r = ShaftCalc.shaftDesign({ P: P, rpm: n, M: M, Km: L.Km, Kt: L.Kt, material: v('inp-mat'), keyway: v('inp-key'), dSelected: v('inp-dsel') });
+  set('r-T', r.T, 1); set('r-M', r.M, 1); set('r-km', L.Km + ' / ' + L.Kt); set('r-teq', r.Teq, 1);
+  set('r-tau', r.tau, 1); set('r-dmin', r.dmin, 2); set('r-dsel', r.dsel, 1); set('r-tact', r.tauAct, 1); set('r-sf', r.SF, 2);
+  const ok = r.SF >= 1.0; mark('r-sf', r.SF >= 1.2 ? 'ok' : ok ? 'warn' : 'fail'); mark('r-dsel', ok ? 'ok' : 'fail');
+  banner(ok, ok ? '&#10003; Ø' + r.dsel + ' mm is adequate' : '&#10007; Ø' + r.dsel + ' mm is too small',
+    'Minimum ' + r.dmin.toFixed(1) + ' mm · ' + r.mat.label + ' (Su ' + r.mat.Su + ', Sy ' + r.mat.Sy + ' MPa, typical)' + (ok ? '' : ' · choose at least Ø' + ShaftCalc.nextStd(r.dmin) + ' mm'));
+  if (showToast) toast('Shaft design calculated');
+}
+
+document.getElementById('btn-calc').addEventListener('click', () => calc(true));
+["inp-power", "inp-rpm", "inp-m", "inp-load", "inp-mat", "inp-key", "inp-dsel"].forEach(id => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.addEventListener('input', () => calc(false));
+  if (el.tagName === 'SELECT' || el.type === 'checkbox') el.addEventListener('change', () => calc(false));
+});
+document.getElementById('btn-clear').addEventListener('click', () => {
+  ["inp-power", "inp-rpm", "inp-m", "inp-dsel"].forEach(id => { document.getElementById(id).value = ''; });
+  clearResults();
+});
+calc();
+</script>
+
+<style>
+.sf-ok   { border-left:3px solid var(--pass); }
+.sf-warn { border-left:3px solid var(--warn); }
+.sf-fail { border-left:3px solid var(--fail); }
+</style>
+</body>
+</html>

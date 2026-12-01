@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"/>
+  <meta name="author" content="Suji Kumar C" /><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Keyway Stress Calculator (DIN 6885) — GearLab</title>
+<meta name="description" content="Parallel key shear and bearing (crushing) stress with automatic DIN 6885 key size selection, required key length and safety check."/>
+<link rel="icon" href="favicon.svg"/>
+<meta name="theme-color" content="#FBFBFD" media="(prefers-color-scheme: light)"/>
+<meta name="theme-color" content="#07080D" media="(prefers-color-scheme: dark)"/>
+<link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin/>
+<link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+<script src="js/common.js"></script>
+<script>buildNav('keyway-stress');</script>
+<script src="js/shaft-calc.js"></script>
+<div class="main-content">
+  <div class="page-header"><div>
+    <h1 class="page-title">Keyway Stress</h1>
+    <div class="page-sub">Parallel key shear &amp; bearing stress — DIN 6885 key size selection, required length</div>
+  </div></div>
+
+  <div class="calc-grid">
+    <!-- INPUT PANEL -->
+    <div>
+      <div class="card card-body input-panel">
+        <div class="field-group">
+          <div class="field-label">Shaft Diameter (d)</div>
+          <div class="field-row">
+            <input type="number" id="inp-d" value="40" min="6" max="200" step="1"/>
+            <div class="field-unit">mm</div>
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="field-label">Transmitted Power (P)</div>
+          <div class="field-row">
+            <input type="number" id="inp-power" value="50" min="0.01" step="0.1"/>
+            <div class="field-unit">kW</div>
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="field-label">Shaft Speed (n)</div>
+          <div class="field-row">
+            <input type="number" id="inp-rpm" value="1500" min="1" step="1"/>
+            <div class="field-unit">RPM</div>
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="field-label">Application Factor (Kₐ)</div>
+          <div class="field-row">
+            <input type="number" id="inp-ka" value="1.25" min="1" max="3" step="0.05"/>
+            <div class="field-unit">—</div>
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="field-label">Key Length (L) <span>— overall</span></div>
+          <div class="field-row">
+            <input type="number" id="inp-len" value="50" min="5" step="1"/>
+            <div class="field-unit">mm</div>
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="field-label">Key Form</div>
+          <select id="inp-form"><option value="A" selected>Form A — round ends (effective l = L − b)</option><option value="B">Form B — square ends (l = L)</option></select>
+        </div>
+        <div class="field-group">
+          <div class="field-label">Allowable Key Shear (τ) <span>— typical C45 key</span></div>
+          <div class="field-row">
+            <input type="number" id="inp-tau" value="60" min="1" step="1"/>
+            <div class="field-unit">MPa</div>
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="field-label">Allowable Bearing Pressure (p) <span>— typical steel hub</span></div>
+          <div class="field-row">
+            <input type="number" id="inp-p" value="100" min="1" step="1"/>
+            <div class="field-unit">MPa</div>
+          </div>
+        </div>
+        <button class="btn-calc" id="btn-calc">Check Key</button>
+        <button class="btn-calc" id="btn-clear" style="background:var(--bg-card);color:var(--text-muted);border:1px solid var(--border);margin-top:6px">Clear Results</button>
+      </div>
+    </div>
+
+    <!-- RESULTS PANEL -->
+    <div>
+      <div class="card card-body">
+        <div class="result-section-title">DIN 6885 Key</div>
+        <div class="result-grid">
+          <div class="result-item" id="r-key-item">
+            <div class="result-label">Key Size b × h</div>
+            <div><span class="result-value" id="r-key">—</span><span class="result-unit">mm</span></div>
+          </div>
+          <div class="result-item" id="r-t1-item">
+            <div class="result-label">Shaft Groove Depth t₁</div>
+            <div><span class="result-value" id="r-t1">—</span><span class="result-unit">mm</span></div>
+          </div>
+          <div class="result-item" id="r-t2-item">
+            <div class="result-label">Hub Groove Depth t₂</div>
+            <div><span class="result-value" id="r-t2">—</span><span class="result-unit">mm</span></div>
+          </div>
+          <div class="result-item" id="r-T-item">
+            <div class="result-label">Design Torque (T × Kₐ)</div>
+            <div><span class="result-value" id="r-T">—</span><span class="result-unit">N·m</span></div>
+          </div>
+          <div class="result-item" id="r-l-item">
+            <div class="result-label">Effective Length (l)</div>
+            <div><span class="result-value" id="r-l">—</span><span class="result-unit">mm</span></div>
+          </div>
+          <div class="result-item" id="r-hc-item">
+            <div class="result-label">Hub Contact Height (h − t₁)</div>
+            <div><span class="result-value" id="r-hc">—</span><span class="result-unit">mm</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="card card-body mt-16">
+        <div class="result-section-title">Stresses</div>
+        <div class="result-grid">
+          <div class="result-item" id="r-tau-item">
+            <div class="result-label">Key Shear Stress (τ)</div>
+            <div><span class="result-value" id="r-tau">—</span><span class="result-unit">MPa</span></div>
+          </div>
+          <div class="result-item highlight" id="r-sfs-item">
+            <div class="result-label">Shear Margin (τ allow / τ)</div>
+            <div><span class="result-value" id="r-sfs">—</span><span class="result-unit"></span></div>
+          </div>
+          <div class="result-item" id="r-p-item">
+            <div class="result-label">Bearing Pressure (p)</div>
+            <div><span class="result-value" id="r-p">—</span><span class="result-unit">MPa</span></div>
+          </div>
+          <div class="result-item highlight" id="r-sfp-item">
+            <div class="result-label">Bearing Margin (p allow / p)</div>
+            <div><span class="result-value" id="r-sfp">—</span><span class="result-unit"></span></div>
+          </div>
+          <div class="result-item highlight" id="r-lreq-item">
+            <div class="result-label">Required Key Length (L)</div>
+            <div><span class="result-value" id="r-lreq">—</span><span class="result-unit">mm</span></div>
+          </div>
+          <div class="result-item" id="r-lmax-item">
+            <div class="result-label">Practical Max Length (1.5·d)</div>
+            <div><span class="result-value" id="r-lmax">—</span><span class="result-unit">mm</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="status-banner" class="card card-body mt-16" style="display:none">
+        <div id="status-content"></div>
+      </div>
+
+      <div class="card card-body mt-16">
+        <div class="formula-block">
+          <div class="formula-title">Formulas</div>
+          <div class="formula-row"><span class="formula-label">Design torque</span><span class="formula-expr">T = 9549.3 × P / n × Kₐ</span></div>
+          <div class="formula-row"><span class="formula-label">Key shear stress</span><span class="formula-expr">τ = 2·T / (d · b · l)</span></div>
+          <div class="formula-row"><span class="formula-label">Hub bearing pressure</span><span class="formula-expr">p = 2·T / (d · (h − t₁) · l)</span></div>
+          <div class="formula-row"><span class="formula-label">Effective length</span><span class="formula-expr">l = L − b (form A), l = L (form B)</span></div>
+          <div class="formula-row"><span class="formula-label">Required length</span><span class="formula-expr">l ≥ 2·T / (d · b · τ allow) and 2·T / (d · (h − t₁) · p allow)</span></div>
+        </div>
+        <div class="formula-block mt-16">
+          <div class="formula-title">DIN 6885-1 parallel keys (mm)</div>
+          <table class="formula-table">
+            <thead><tr><th>Shaft d</th><th>b × h</th><th>t₁ shaft</th><th>t₂ hub</th></tr></thead>
+            <tbody><tr><td>6 – 8</td><td>2 × 2</td><td>1.2</td><td>1.0</td></tr><tr><td>8 – 10</td><td>3 × 3</td><td>1.8</td><td>1.4</td></tr><tr><td>10 – 12</td><td>4 × 4</td><td>2.5</td><td>1.8</td></tr><tr><td>12 – 17</td><td>5 × 5</td><td>3.0</td><td>2.3</td></tr><tr><td>17 – 22</td><td>6 × 6</td><td>3.5</td><td>2.8</td></tr><tr><td>22 – 30</td><td>8 × 7</td><td>4.0</td><td>3.3</td></tr><tr><td>30 – 38</td><td>10 × 8</td><td>5.0</td><td>3.3</td></tr><tr><td>38 – 44</td><td>12 × 8</td><td>5.0</td><td>3.3</td></tr><tr><td>44 – 50</td><td>14 × 9</td><td>5.5</td><td>3.8</td></tr><tr><td>50 – 58</td><td>16 × 10</td><td>6.0</td><td>4.3</td></tr><tr><td>58 – 65</td><td>18 × 11</td><td>7.0</td><td>4.4</td></tr><tr><td>65 – 75</td><td>20 × 12</td><td>7.5</td><td>4.9</td></tr><tr><td>75 – 85</td><td>22 × 14</td><td>9.0</td><td>5.4</td></tr><tr><td>85 – 95</td><td>25 × 14</td><td>9.0</td><td>5.4</td></tr><tr><td>95 – 110</td><td>28 × 16</td><td>10.0</td><td>6.4</td></tr><tr><td>110 – 130</td><td>32 × 18</td><td>11.0</td><td>7.4</td></tr><tr><td>130 – 150</td><td>36 × 20</td><td>12.0</td><td>8.4</td></tr><tr><td>150 – 170</td><td>40 × 22</td><td>13.0</td><td>9.4</td></tr><tr><td>170 – 200</td><td>45 × 25</td><td>15.0</td><td>10.4</td></tr></tbody>
+          </table>
+        </div>
+        <div style="font-size:11.5px;color:var(--text-muted);margin-top:14px;line-height:1.5">Bearing (crushing) pressure on the hub side usually governs. If the required length exceeds about 1.5·d, use two keys at 180° (rated at ~75% extra, not double), a spline, or a shrink/taper fit. Allowable values depend on key and hub material and on load type — the defaults are typical for a C45 key in a steel hub with moderate shock.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function v(id) { const el = document.getElementById(id); if (!el) return null; if (el.type === 'checkbox') return el.checked; if (el.tagName === 'SELECT') return el.value; const x = parseFloat(el.value); return isNaN(x) ? null : x; }
+function set(id, val, d) { const el = document.getElementById(id); if (!el) return; el.textContent = (val === null || val === undefined || (typeof val === 'number' && (!isFinite(val)))) ? '—' : (typeof val === 'number' ? parseFloat(val.toFixed(d === undefined ? 2 : d)) : val); }
+function mark(id, state) { const el = document.getElementById(id + '-item'); if (!el) return; el.classList.remove('sf-ok','sf-warn','sf-fail'); if (state) el.classList.add('sf-' + state); }
+function banner(ok, title, detail) {
+  const b = document.getElementById('status-banner'), c = document.getElementById('status-content');
+  b.style.display = 'block';
+  c.innerHTML = '<div style="color:var(' + (ok === true ? '--pass' : ok === 'warn' ? '--warn' : '--fail') + ');font-weight:700;font-size:15px">' + title + '</div><div style="font-size:12px;color:var(--text-muted);margin-top:4px">' + detail + '</div>';
+}
+function clearResults() { ["r-key", "r-t1", "r-t2", "r-T", "r-l", "r-hc", "r-tau", "r-sfs", "r-p", "r-sfp", "r-lreq", "r-lmax"].forEach(id => { set(id, null); mark(id, null); }); document.getElementById('status-banner').style.display = 'none'; }
+
+function calc(showToast = false) {
+  clearResults();
+  const d = v('inp-d'), P = v('inp-power'), n = v('inp-rpm'), KA = v('inp-ka'), L = v('inp-len'), ta = v('inp-tau'), pa = v('inp-p');
+  if (!d || !P || !n || !KA || !L || !ta || !pa) return;
+  const r = ShaftCalc.keyway({ d: d, P: P, rpm: n, KA: KA, L: L, form: v('inp-form'), tauAllow: ta, pAllow: pa });
+  if (r.error) { banner(false, '&#10007; ' + r.error, 'DIN 6885 covers shafts over 6 mm up to 200 mm.'); return; }
+  if (r.l <= 0) { banner(false, '&#10007; Key too short', 'Form A effective length l = L − b must be positive.'); return; }
+  set('r-key', r.key.b + ' × ' + r.key.h); set('r-t1', r.key.t1, 1); set('r-t2', r.key.t2, 1); set('r-T', r.T, 1); set('r-l', r.l, 1); set('r-hc', r.hc, 1);
+  set('r-tau', r.tau, 1); set('r-sfs', r.SFs, 2); set('r-p', r.p, 1); set('r-sfp', r.SFp, 2); set('r-lreq', Math.ceil(r.LReq), 0); set('r-lmax', r.LMax, 0);
+  mark('r-sfs', r.SFs >= 1.2 ? 'ok' : r.SFs >= 1 ? 'warn' : 'fail'); mark('r-sfp', r.SFp >= 1.2 ? 'ok' : r.SFp >= 1 ? 'warn' : 'fail');
+  const ok = r.SFs >= 1 && r.SFp >= 1; const tooLong = r.LReq > r.LMax;
+  mark('r-lreq', ok ? 'ok' : tooLong ? 'fail' : 'warn');
+  if (ok) banner(true, '&#10003; Key ' + r.key.b + ' × ' + r.key.h + ' × ' + L + ' is adequate', 'Shear margin ' + r.SFs.toFixed(2) + ' · bearing margin ' + r.SFp.toFixed(2));
+  else banner(tooLong ? false : 'warn', '&#10007; Key ' + r.key.b + ' × ' + r.key.h + ' × ' + L + ' is overloaded',
+    'Required length ≈ ' + Math.ceil(r.LReq) + ' mm' + (tooLong ? ' — exceeds 1.5·d (' + r.LMax + ' mm): use two keys, a spline or an interference fit' : ' — increase the key length'));
+  if (showToast) toast('Keyway stress calculated');
+}
+
+document.getElementById('btn-calc').addEventListener('click', () => calc(true));
+["inp-d", "inp-power", "inp-rpm", "inp-ka", "inp-len", "inp-form", "inp-tau", "inp-p"].forEach(id => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.addEventListener('input', () => calc(false));
+  if (el.tagName === 'SELECT' || el.type === 'checkbox') el.addEventListener('change', () => calc(false));
+});
+document.getElementById('btn-clear').addEventListener('click', () => {
+  ["inp-d", "inp-power", "inp-rpm", "inp-ka", "inp-len", "inp-tau", "inp-p"].forEach(id => { document.getElementById(id).value = ''; });
+  clearResults();
+});
+calc();
+</script>
+
+<style>
+.sf-ok   { border-left:3px solid var(--pass); }
+.sf-warn { border-left:3px solid var(--warn); }
+.sf-fail { border-left:3px solid var(--fail); }
+</style>
+</body>
+</html>

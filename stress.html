@@ -391,8 +391,8 @@ function calc(showToast = false) {
 document.getElementById('btn-calc').addEventListener('click', () => calc(true));
 ['inp-module','inp-z1','inp-z2','inp-b','inp-alpha','inp-power','inp-rpm','inp-kv','inp-ka','inp-mat1','inp-mat2'].forEach(id => {
   const el = document.getElementById(id);
-  if (el) el.addEventListener('input', calc);
-  if (el && el.tagName === 'SELECT') el.addEventListener('change', calc);
+  if (el) el.addEventListener('input', () => calc(false));
+  if (el && el.tagName === 'SELECT') el.addEventListener('change', () => calc(false));
 });
 
 

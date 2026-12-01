@@ -293,11 +293,11 @@ function calc(showToast = false) {
 document.getElementById('btn-calc').addEventListener('click', () => calc(true));
 ['inp-power','inp-rpm','inp-starts','inp-env'].forEach(id => {
   const el = document.getElementById(id);
-  if (el) el.addEventListener('input', calc);
+  if (el) el.addEventListener('input', () => calc(false));
 });
 ['inp-hours','inp-prime','inp-driven'].forEach(id => {
   const el = document.getElementById(id);
-  if (el) el.addEventListener('change', calc);
+  if (el) el.addEventListener('change', () => calc(false));
 });
 
 

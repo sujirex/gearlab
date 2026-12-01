@@ -333,7 +333,7 @@ function calc(showToast = false) {
 document.getElementById('btn-calc').addEventListener('click', () => calc(true));
 ['inp-mn','inp-beta','inp-alpha','inp-z1','inp-z2','inp-b','inp-rpm'].forEach(id => {
   const el = document.getElementById(id);
-  if (el) el.addEventListener('input', calc);
+  if (el) el.addEventListener('input', () => calc(false));
 });
 
 

@@ -35,8 +35,9 @@ const ZE = 191, SF_MIN = 1.5, SH_MIN = 1.2
 // ---- Parsing ---------------------------------------------------------------
 const num = s => parseFloat(String(s).replace(',', '.'))
 
-function pick(texts, re) {
-  for (const t of texts) { const m = t.match(re); if (m) return num(m[1]) }
+// Tries every pattern on the newest text first, then on older texts
+function pick(texts, ...res) {
+  for (const t of texts) for (const re of res) { const m = t.match(re); if (m) return num(m[1]) }
   return null
 }
 
@@ -58,18 +59,17 @@ const SIZING_DATA = /\d\s*(kw|rpm|r\/min|teeth|tooth)\b|\bratio\b|\d\s*:\s*1\b|2
 export function parseSizing(userTexts) {
   const latest = userTexts[userTexts.length - 1] || ''
   const previous = userTexts[userTexts.length - 2] || ''
-  const isSizing =
-    SIZING_INTENT.test(latest) ||
-    // follow-up that only supplies data for a sizing question asked just before
-    (SIZING_DATA.test(latest) && !/\?/.test(latest.replace(/which module\?/i, '')) && SIZING_INTENT.test(previous))
-  if (!isSizing) return null
-  const texts = [...userTexts].reverse().slice(0, 4)        // latest first, then earlier turns
+  const ownIntent = SIZING_INTENT.test(latest)
+  const followUp = !ownIntent && SIZING_DATA.test(latest) && !/\?/.test(latest) && SIZING_INTENT.test(previous)
+  if (!ownIntent && !followUp) return null
+  // A new sizing question uses only its own values; a follow-up adds to the question before it
+  const texts = ownIntent ? [latest] : [latest, previous]
   return {
     P:     pick(texts, /(\d+(?:[.,]\d+)?)\s*kw\b/i),
     n:     pick(texts, /(\d+(?:[.,]\d+)?)\s*(?:rpm|r\/min|rev\/min)\b/i),
-    ratio: pick(texts, /ratio\s*(?:of|=|:)?\s*(\d+(?:[.,]\d+)?)/i) ?? pick(texts, /\b(\d+(?:[.,]\d+)?)\s*:\s*1\b/),
-    z1:    pick(texts, /pinion\D{0,12}?(\d{1,3})\s*(?:teeth|tooth|t)\b/i) ?? pick(texts, /(\d{1,3})\s*(?:teeth|tooth)\s*pinion/i) ?? pick(texts, /\bz\s*1\s*=\s*(\d{1,3})/i),
-    KA:    pick(texts, /\bk\s*_?a\s*=?\s*(\d(?:[.,]\d+)?)/i) ?? pick(texts, /service\s*factor\s*(?:of|=)?\s*(\d(?:[.,]\d+)?)/i),
+    ratio: pick(texts, /ratio\s*(?:of|=|:)?\s*(\d+(?:[.,]\d+)?)/i, /\b(\d+(?:[.,]\d+)?)\s*:\s*1\b/),
+    z1:    pick(texts, /pinion\D{0,12}?(\d{1,3})\s*(?:teeth|tooth|t)\b/i, /(\d{1,3})\s*(?:teeth|tooth)\s*pinion/i, /\bz\s*1\s*=\s*(\d{1,3})/i),
+    KA:    pick(texts, /\bk\s*_?a\s*=?\s*(\d(?:[.,]\d+)?)/i, /service\s*factor\s*(?:of|=)?\s*(\d(?:[.,]\d+)?)/i),
     mat:   pickMaterial(texts),
   }
 }

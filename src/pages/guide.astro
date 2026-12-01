@@ -4,7 +4,7 @@ import { MODULES } from '../lib/calc/gears';
 
 // Content kept from the original GearLab guide; planetary "sun fixed" ratio written the same way
 // as the Gear Ratio calculator (input ring / output carrier), and horsepower types named.
-type Row = [string, string];
+type Row = [string, string] | [string, string, 'text'];
 const SECTIONS: { title: string; rows: Row[]; link?: [string, string]; note?: string }[] = [
   { title: 'Spur gear — key formulas', link: ['/spur-gear.html', 'Spur Gear'], rows: [
     ['Pitch circle diameter', 'd = m × z'], ['Tip (outside) diameter', 'da = m × (z + 2)'], ['Root diameter', 'df = m × (z − 2.5)'],
@@ -16,8 +16,8 @@ const SECTIONS: { title: string; rows: Row[]; link?: [string, string]; note?: st
     ['Tangential force', 'Ft = 2000 × T / d  (N)'], ['Radial force', 'Fr = Ft × tan α'], ['Normal force', 'Fn = Ft / cos α'],
     ['Axial force (helical)', 'Fa = Ft × tan β'], ['1 hp metric (PS)', '0.7355 kW'], ['1 hp mechanical (imperial)', '0.7457 kW'] ] },
   { title: 'Pressure angle selection', rows: [
-    ['14.5°', 'Legacy standard. Weak root, quiet mesh'], ['20°', 'ISO standard. Best balance of strength and smoothness'],
-    ['25°', 'Heavy load. Stronger root, more noise'] ] },
+    ['14.5°', 'Legacy standard. Weaker root, quiet mesh', 'text'], ['20°', 'ISO standard. Best balance of strength and smoothness', 'text'],
+    ['25°', 'Heavy load. Stronger root, more noise', 'text'] ] },
   { title: 'Typical stage efficiency', link: ['/gear-ratio.html', 'Gear Ratio'], rows: [
     ['Spur gear pair', '98.5 – 99.0 %'], ['Helical gear pair', '98.0 – 99.0 %'], ['Bevel gear pair', '97.0 – 99.0 %'],
     ['Worm gear (high ratio)', '50 – 80 %'], ['Worm gear (low ratio)', '80 – 92 %'], ['Planetary stage', '97.0 – 99.5 %'], ['Rolling bearing', '99.5 % per bearing'] ] },
@@ -26,7 +26,7 @@ const SECTIONS: { title: string; rows: Row[]; link?: [string, string]; note?: st
     ['Sun fixed · ring in → carrier out', 'i = 1 + Zs / Zr'], ['Equal spacing (assembly)', '(Zs + Zr) / N = whole number'], ['Planets must not touch', '(Zs + Zp) · sin(π/N) > Zp + 2'] ],
     note: 'Typical planetary ratios: 3:1 to 10:1 per stage. Two stages can reach 100:1.' },
   { title: 'Essential unit conversions', link: ['/unit-converter.html', 'Unit Converter'], rows: [
-    ['1 kW', '1.3596 hp metric = 1.3410 hp mechanical'], ['1 N·m', '0.1020 kgf·m = 0.7376 lbf·ft'], ['1 MPa', '1 N/mm² = 145.04 psi = 10 bar'],
+    ['1 kW in metric hp (PS)', '1.3596 hp'], ['1 kW in mechanical hp', '1.3410 hp'], ['1 N·m', '0.1020 kgf·m = 0.7376 lbf·ft'], ['1 MPa', '1 N/mm² = 145.04 psi = 10 bar'],
     ['1 inch', '25.4 mm'], ['1 kgf', '9.80665 N'], ['1 rpm', '0.10472 rad/s'] ] },
 ];
 ---
@@ -44,7 +44,7 @@ const SECTIONS: { title: string; rows: Row[]; link?: [string, string]; note?: st
     {SECTIONS.map((s) => (
       <section class="card">
         <h2>{s.title}</h2>
-        <dl>{s.rows.map(([k, v]) => (<><dt>{k}</dt><dd class="mono">{v}</dd></>))}</dl>
+        <dl>{s.rows.map(([k, v, kind]) => (<div class:list={['row', { prose: kind === 'text' }]}><dt>{k}</dt><dd class:list={{ mono: kind !== 'text' }}>{v}</dd></div>))}</dl>
         {s.note && <p class="note">{s.note}</p>}
         {s.link && <a class="link" href={s.link[0]}>Open {s.link[1]} →</a>}
       </section>
@@ -56,14 +56,20 @@ const SECTIONS: { title: string; rows: Row[]; link?: [string, string]; note?: st
   .page-head { margin-bottom: 18px; }
   h1 { margin: 0; font-size: 26px; letter-spacing: -.02em; }
   .page-head p { margin: 4px 0 0; color: var(--muted); }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 16px; align-items: start; }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--r-xl); padding: 16px 18px; }
-  h2 { margin: 0 0 12px; font-size: 14px; }
-  dl { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; }
-  dt, dd { margin: 0; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
-  dt { color: var(--muted); padding-right: 12px; }
-  dd { text-align: right; color: var(--ink); }
-  dl > :nth-last-child(-n+2) { border-bottom: 0; }
+  /* masonry: cards stack in columns, no gaps under short cards */
+  .grid { columns: 3 360px; column-gap: 16px; }
+  .card { break-inside: avoid; margin: 0 0 16px; background: var(--card); border: 1px solid var(--border); border-radius: var(--r-xl); padding: 16px 18px; }
+  h2 { margin: 0 0 10px; font-size: 14px; }
+  dl { margin: 0; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .row:last-child { border-bottom: 0; }
+  dt, dd { margin: 0; font-size: 13px; }
+  dt { flex: 0 1 auto; min-width: 7.5em; color: var(--muted); }
+  dd { flex: 0 1 auto; max-width: 64%; text-align: right; color: var(--ink); }
+  .row.prose { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .row.prose dt { font-family: var(--font-mono); color: var(--ink); font-weight: 600; min-width: 0; }
+  .row.prose dd { max-width: none; text-align: left; color: var(--muted); }
+  @media (max-width: 480px) { .row { flex-direction: column; align-items: flex-start; gap: 2px; } dd { max-width: none; text-align: left; } }
   .mods { display: flex; flex-wrap: wrap; gap: 6px; }
   .mod { padding: 3px 10px; border-radius: 999px; background: var(--action-tint); color: var(--action); font-size: 12px; font-weight: 600; }
   .note { margin: 12px 0 0; font-size: 12px; color: var(--faint); line-height: 1.55; }

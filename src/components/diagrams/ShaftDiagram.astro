@@ -1,0 +1,41 @@
+---
+/* Shaft between two bearings with a gear and keyway. Numbered callouts match the input fields:
+   1 = power/speed (torque), 2 = bending moment, 3 = diameter, 4 = keyway. */
+---
+<svg viewBox="0 0 520 190" width="100%" role="img" aria-label="Shaft between two bearings carrying a gear. 1: torque from power and speed. 2: bending moment at the gear. 3: shaft diameter. 4: keyway.">
+  <rect x="40" y="86" width="440" height="26" rx="3" class="shaft" />
+  <rect x="60" y="72" width="34" height="54" rx="4" class="part" /><rect x="426" y="72" width="34" height="54" rx="4" class="part" />
+  <path d="M77 126v22M443 126v22M66 148h22M432 148h22" class="line" />
+  <rect x="222" y="46" width="70" height="106" rx="6" class="gear" />
+  <path d="M234 46v106M246 46v106M258 46v106M270 46v106M282 46v106" class="teeth" />
+  <rect x="300" y="86" width="16" height="9" class="key" />
+  <path d="M24 70a28 28 0 0 1 0 58M18 124l6 6 4-8" class="c1s" />
+  <path d="M257 16v28M251 36l6 8 6-8" class="c2s" />
+  <path d="M352 82v-14M352 116v14M346 82h12M346 116h12M352 68v62" class="dim" />
+  <g class="tag"><circle cx="12" cy="56" r="10" class="c1f" /><text x="12" y="60">1</text></g>
+  <text x="30" y="60" class="lbl">P, n → T</text>
+  <g class="tag"><circle cx="285" cy="18" r="10" class="c2f" /><text x="285" y="22">2</text></g>
+  <text x="300" y="22" class="lbl">M</text>
+  <g class="tag"><circle cx="374" cy="99" r="10" class="c3f" /><text x="374" y="103" class="inv">3</text></g>
+  <text x="390" y="103" class="lbl mono">d</text>
+  <g class="tag"><circle cx="308" cy="70" r="9" class="c4f" /><text x="308" y="74">4</text></g>
+  <text x="58" y="180" class="cap">Bearing A</text><text x="418" y="180" class="cap">Bearing B</text>
+</svg>
+<style>
+  svg { display: block; }
+  .shaft { fill: var(--border-2); stroke: var(--faint); }
+  .part { fill: var(--card); stroke: var(--ink-2); }
+  .line { stroke: var(--ink-2); stroke-width: 2; fill: none; }
+  .gear { fill: var(--action-tint); stroke: var(--action); }
+  .teeth { stroke: var(--action-line); }
+  .key { fill: var(--callout-4); }
+  .c1s { fill: none; stroke: var(--callout-1); stroke-width: 2.5; }
+  .c2s { fill: none; stroke: var(--callout-2); stroke-width: 2.5; }
+  .dim { stroke: var(--ink); fill: none; stroke-dasharray: 3 3; }
+  .c1f { fill: var(--callout-1); } .c2f { fill: var(--callout-2); } .c3f { fill: var(--callout-3); } .c4f { fill: var(--callout-4); }
+  .tag text { fill: #fff; font: 700 11px var(--font-sans); text-anchor: middle; }
+  .tag text.inv { fill: var(--bg); }
+  .lbl { fill: var(--ink); font: 12px var(--font-sans); }
+  .lbl.mono { font-family: var(--font-mono); }
+  .cap { fill: var(--faint); font: 11px var(--font-sans); }
+</style>

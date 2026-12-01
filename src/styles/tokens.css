@@ -1,0 +1,51 @@
+/* GearLab design tokens — Aurora brand (same palette and fonts as sujikumar.com).
+   Light is the base; dark via [data-theme="dark"]. Components use these names only. */
+@font-face { font-family: 'Geist'; src: url('/fonts/geist.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Geist Mono'; src: url('/fonts/geist-mono.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+
+:root, [data-theme="light"] {
+  color-scheme: light;
+  --font-sans: 'Geist', system-ui, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, monospace;
+
+  --ink: #0A0B12; --ink-2: #2A2E3A; --muted: #4B5263; --faint: #6B7280;
+  --bg: #FBFBFD; --card: #FFFFFF; --plate: #F3F4F8; --plate-2: #F6F7FA;
+  --border: #E5E7EF; --border-2: #D6D9E3;
+
+  --action: #6D28D9; --action-hover: #5B21B6; --action-tint: #F3EEFF; --action-line: #DDD6FE; --on-action: #FFFFFF;
+  --g1: #0891B2; --g2: #2563EB; --g3: #7C3AED; --g4: #DB2777;
+  --aurora: linear-gradient(90deg, var(--g1), var(--g2) 30%, var(--g3) 60%, var(--g4) 85%);
+
+  --pass: #15803D; --pass-tint: #DCFCE7; --pass-line: #BBF7D0; --pass-ink: #166534;
+  --warn: #B45309; --warn-tint: #FEF3C7; --warn-line: #FDE68A; --warn-ink: #92400E;
+  --fail: #B91C1C; --fail-tint: #FEE2E2; --fail-line: #FECACA; --fail-ink: #991B1B;
+  --callout-1: #6D28D9; --callout-2: #B91C1C; --callout-3: #0A0B12; --callout-4: #D97706;
+
+  --r-sm: 8px; --r-md: 10px; --r-lg: 14px; --r-xl: 16px;
+  --shadow: 0 1px 2px rgba(10,11,18,.04), 0 12px 32px -16px rgba(10,11,18,.16);
+  --ease: cubic-bezier(.2,.8,.2,1);
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #F1F3F9; --ink-2: #D5D9E5; --muted: #A1A8BA; --faint: #8189A0;
+  --bg: #07080D; --card: #0F1118; --plate: #0B0D13; --plate-2: #12141C;
+  --border: rgba(255,255,255,.09); --border-2: rgba(255,255,255,.16);
+  --action: #A78BFA; --action-hover: #C4B5FD; --action-tint: rgba(167,139,250,.12); --action-line: rgba(167,139,250,.35); --on-action: #07080D;
+  --g1: #22D3EE; --g2: #60A5FA; --g3: #A78BFA; --g4: #F472B6;
+  --pass: #4ADE80; --pass-tint: rgba(74,222,128,.12); --pass-line: rgba(74,222,128,.35); --pass-ink: #86EFAC;
+  --warn: #FBBF24; --warn-tint: rgba(251,191,36,.12); --warn-line: rgba(251,191,36,.35); --warn-ink: #FCD34D;
+  --fail: #F87171; --fail-tint: rgba(248,113,113,.12); --fail-line: rgba(248,113,113,.35); --fail-ink: #FCA5A5;
+  --callout-1: #A78BFA; --callout-2: #F87171; --callout-3: #E5E7EF; --callout-4: #FBBF24;
+  --shadow: 0 1px 2px rgba(0,0,0,.5), 0 16px 40px -20px rgba(0,0,0,.8);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-sans); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+a { color: var(--action); text-decoration: none; }
+a:hover { color: var(--action-hover); }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; border-radius: 8px; }
+.mono { font-family: var(--font-mono); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }

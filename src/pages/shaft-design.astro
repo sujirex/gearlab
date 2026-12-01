@@ -1,0 +1,17 @@
+---
+import AppShell from '../layouts/AppShell.astro';
+import CalculatorPage from '../components/CalculatorPage.astro';
+import ShaftDiagram from '../components/diagrams/ShaftDiagram.astro';
+import { shaftDesignSpec as spec } from '../calculators/shaft-design';
+---
+<AppShell title={spec.title} description={spec.description} pageKey={spec.key} crumb={spec.section}>
+  <CalculatorPage spec={spec}>
+    <ShaftDiagram slot="diagram" />
+  </CalculatorPage>
+</AppShell>
+
+<script>
+  import { mount } from '../scripts/calculator';
+  import { shaftDesignSpec } from '../calculators/shaft-design';
+  mount(shaftDesignSpec);
+</script>

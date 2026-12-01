@@ -7,6 +7,11 @@ const { title, description, pageKey, crumb } = Astro.props;
 const groups = toolsBySection();
 const activeSection = groups.find((g) => g.tools.some((t) => t.key === pageKey))?.section;
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z]+/g, '-');
+// Canonical URL keeps the .html form that the site has always used
+const path = ['/', '/index', '/index.html'].includes(Astro.url.pathname) ? '/' : Astro.url.pathname.replace(/\.html$/, '') + '.html';
+const canonical = new URL(path, Astro.site).href;
+const ogImage = new URL('/og-image.png', Astro.site).href;
+const fullTitle = pageKey === 'dashboard' ? 'GearLab — gear design calculators' : `${title} — GearLab`;
 ---
 <!doctype html>
 <html lang="en" data-page-key={pageKey} data-page-label={title}>
@@ -14,9 +19,21 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z]+/g, '-');
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <meta name="author" content="Suji Kumar C" />
-  <title>{title} — GearLab</title>
+  <title>{fullTitle}</title>
   <meta name="description" content={description} />
-  <link rel="icon" href="/favicon.svg" />
+  {pageKey === 'not-found' ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="GearLab" />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogImage} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
   <meta name="theme-color" content="#FBFBFD" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#07080D" media="(prefers-color-scheme: dark)" />
@@ -87,11 +104,11 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z]+/g, '-');
     .brand img { border-radius: 8px; }
     .crumb { font-size: 13px; color: var(--faint); }
     .crumb strong { color: var(--ink); font-weight: 600; }
-    .search { flex: 0 1 380px; margin-left: auto; display: flex; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--plate-2); color: var(--faint); }
-    .search input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font-size: 13.5px; color: var(--ink); }
+    .search { flex: 0 1 380px; min-width: 0; margin-left: auto; display: flex; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--plate-2); color: var(--faint); }
+    .search input { flex: 1; min-width: 0; width: 100%; border: 0; outline: none; background: transparent; font-size: 13.5px; color: var(--ink); }
     .search input::-webkit-search-cancel-button { display: none; }
     .search kbd { font-family: var(--font-mono); font-size: 11px; border: 1px solid var(--border-2); border-radius: 5px; padding: 0 5px; }
-    .icon-btn { width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--card); color: var(--ink-2); cursor: pointer; }
+    .icon-btn { flex: 0 0 38px; width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--card); color: var(--ink-2); cursor: pointer; }
     .menu-btn { display: none; }
     .shell { display: flex; align-items: flex-start; }
     .sidebar { position: sticky; top: 61px; flex: 0 0 248px; height: calc(100vh - 61px); overflow-y: auto; padding: 12px 10px 24px; background: var(--card); border-right: 1px solid var(--border); font-size: 13.5px; }
@@ -123,7 +140,9 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z]+/g, '-');
       .backdrop { display: block; position: fixed; inset: 0; z-index: 110; background: rgba(7,8,13,.45); opacity: 0; pointer-events: none; transition: opacity .2s; }
       body.nav-open .backdrop { opacity: 1; pointer-events: auto; }
       .main { padding: 16px 14px 120px; }
+      .appbar { gap: 10px; padding: 10px 12px; }
     }
+    @media (max-width: 560px) { .search kbd { display: none; } }
   </style>
 </body>
 </html>

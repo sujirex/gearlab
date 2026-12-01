@@ -32,7 +32,10 @@ const cond = (i: InputSpec) => (i.showIf ? { 'data-show-id': i.showIf.id, 'data-
 <div class="calc" data-calc={spec.key}>
   <section class="card inputs" aria-labelledby="in-title">
     <div class="card-head"><h2 id="in-title">Inputs</h2><span>Results update as you type</span></div>
-    <figure class="diagram">{spec.diagram ? <div data-diagram set:html={svgMarkup} /> : <slot name="diagram" />}</figure>
+    <figure class="diagram">
+      {spec.diagram ? <div data-diagram set:html={svgMarkup} /> : <slot name="diagram" />}
+      <button type="button" class="zoom-btn" data-zoom aria-pressed="false">Enlarge diagram</button>
+    </figure>
     <div class="fields">
       {spec.inputs.map((i) => {
         const chip = i.callout ? <span class={`callout c${i.callout}`} aria-hidden="true">{i.callout}</span> : null;
@@ -83,7 +86,7 @@ const cond = (i: InputSpec) => (i.showIf ? { 'data-show-id': i.showIf.id, 'data-
         <div>
           <span class="badge" data-r="badge">{badge(r?.status)}</span>
           <div class="verdict-title" data-r="verdict">{r ? r.verdict : err}</div>
-          <div class="hero"><span class="mono" data-r="hero-value">{r?.hero.value ?? '—'}</span> <span class="hero-unit" data-r="hero-unit">{r?.hero.unit}</span></div>
+          <div class:list={['hero', { long: (r?.hero.value.length ?? 0) > 14 }]} data-r="hero"><span class="mono" data-r="hero-value">{r?.hero.value ?? '—'}</span> <span class="hero-unit" data-r="hero-unit">{r?.hero.unit}</span></div>
           <div class="muted" data-r="detail">{r?.detail}</div>
         </div>
         {hasSide && <div class="side">
@@ -126,6 +129,7 @@ const cond = (i: InputSpec) => (i.showIf ? { 'data-show-id': i.showIf.id, 'data-
       {spec.note && <p class="note">{spec.note}</p>}
     </details>
 
+    <p class="print-src" data-print-src>Calculated with GearLab · gearlab.sujikumar.com</p>
     {spec.next && <div class="next">{spec.next.map((n) => <a class="card next-link" href={n.href}>{n.label} →</a>)}</div>}
   </section>
 </div>
@@ -178,6 +182,13 @@ const cond = (i: InputSpec) => (i.showIf ? { 'data-show-id': i.showIf.id, 'data-
   .verdict-title { margin-top: 8px; font-weight: 600; }
   .hero { font-size: 38px; font-weight: 600; letter-spacing: -.02em; line-height: 1.15; }
   .hero-unit { font-size: 17px; color: var(--faint); }
+  .hero.long { font-size: 24px; line-height: 1.25; }
+  .zoom-btn { display: none; margin: 8px 0 0; padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--card); color: var(--ink-2); font-size: 12px; font-weight: 600; cursor: pointer; }
+  @media (max-width: 700px) {
+    .zoom-btn { display: inline-block; }
+    .diagram.zoomed { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .diagram.zoomed :global(svg) { min-width: 680px; max-height: none; }
+  }
   .side { text-align: right; }
   .side-value { font-size: 28px; font-weight: 600; color: var(--tone); }
   .muted { color: var(--muted); } .small { font-size: 12px; } .big { font-size: 18px; font-weight: 600; }
@@ -200,5 +211,6 @@ const cond = (i: InputSpec) => (i.showIf ? { 'data-show-id': i.showIf.id, 'data-
   .next-link { flex: 1 1 200px; font-size: 13px; font-weight: 600; color: var(--ink); }
   .next-link:hover { border-color: var(--action-line); color: var(--action); }
   @media (max-width: 560px) { .fields { grid-template-columns: 1fr; } .hero { font-size: 32px; } }
-  @media print { .actions, .next { display: none; } .calc { grid-template-columns: 1fr; } }
+    .print-src { display: none; margin-top: 10px; font-size: 11px; color: var(--faint); word-break: break-all; }
+  @media print { .actions, .next { display: none; } .calc { grid-template-columns: 1fr; } .print-src { display: block; } }
 </style>

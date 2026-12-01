@@ -1,0 +1,29 @@
+---
+import AppShell from '../layouts/AppShell.astro';
+import { toolsBySection } from '../data/registry';
+const groups = toolsBySection().map((g) => ({ ...g, tools: g.tools.filter((t) => t.status !== 'soon') })).filter((g) => g.tools.length);
+---
+<AppShell title="Page not found" description="This GearLab page does not exist. Pick a calculator from the list." pageKey="not-found">
+  <div class="nf">
+    <p class="code mono">404</p>
+    <h1>This page doesn't exist</h1>
+    <p class="muted">The link may be old or mistyped. Search above, or pick a calculator:</p>
+    <div class="cols">
+      {groups.map((g) => (
+        <div><h2>{g.section}</h2><ul>{g.tools.map((t) => <li><a href={t.href}>{t.title}</a></li>)}</ul></div>
+      ))}
+    </div>
+    <a class="home" href="/">← Back to GearLab home</a>
+  </div>
+</AppShell>
+
+<style>
+  .nf { max-width: 900px; }
+  .code { margin: 0; font-size: 14px; color: var(--action); font-weight: 600; letter-spacing: .1em; }
+  h1 { margin: 6px 0 6px; font-size: 28px; letter-spacing: -.02em; }
+  .muted { color: var(--muted); margin: 0 0 18px; }
+  .cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 18px; }
+  h2 { margin: 0 0 6px; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+  .home { display: inline-block; margin-top: 24px; font-weight: 600; }
+</style>

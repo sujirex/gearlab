@@ -4,6 +4,8 @@ import { f, num } from '../lib/format';
 import { svg, tag, text, line, circle, dim, arrow, spin, path, gear } from '../lib/svg';
 
 const res = (r: Result | null) => (r && 'values' in r ? r : null);
+/** Diagram inputs: positive numbers only, otherwise the default (keeps the drawing valid while typing) */
+const pos = (x: number | null, d: number) => (x !== null && x > 0 ? x : d);
 
 /* ------------------------------------------------------------------ */
 /* Oil Viscosity Selection                                             */
@@ -53,7 +55,7 @@ export const viscositySpec: CalculatorSpec = {
   },
   diagram(v, r0) {
     const r = res(r0 as Result | null);
-    const n = num(v.n) ?? 1450, d = num(v.d) ?? 40, amb = num(v.amb) ?? 30;
+    const n = pos(num(v.n), 1450), d = pos(num(v.d), 40), amb = num(v.amb) ?? 30;
     const W = 560, H = 270, x0 = 64, x1 = 470, y0 = 236, y1 = 24;
     const lx = (vv: number) => x0 + ((Math.log10(vv) - Math.log10(0.2)) / (Math.log10(50) - Math.log10(0.2))) * (x1 - x0);
     const ly = (nu: number) => y0 - ((Math.log10(nu) - Math.log10(20)) / (Math.log10(5000) - Math.log10(20))) * (y0 - y1);
@@ -145,7 +147,7 @@ export const thermalSpec: CalculatorSpec = {
   },
   diagram(v, r0) {
     const r = res(r0 as Result | null);
-    const L = num(v.L) ?? 400, Hh = num(v.H) ?? 350, Wd = num(v.W) ?? 300;
+    const L = pos(num(v.L), 400), Hh = pos(num(v.H), 350), Wd = pos(num(v.W), 300);
     const W = 560, H = 300, sc = Math.min(260 / L, 180 / Hh), bw = L * sc, bh = Hh * sc, bx = 60, by = 76 + (180 - bh);
     const dx = Math.min(60, Wd * sc * 0.45), dy = dx * 0.55;
     // simple isometric-ish housing
@@ -161,12 +163,12 @@ export const thermalSpec: CalculatorSpec = {
     o += tag(4, bx + bw + dx + 18, by - dy - 22) + text(bx + bw + dx + 32, by - dy - 18, `k ${v.cool} W/m²K`, 'mono');
     o += dim(bx, by + bh + 16, bx + bw, by + bh + 16, `L ${L}`, 14) + dim(bx - 34, by, bx - 34, by + bh, `H ${Hh}`, -6) + tag(3, bx + bw / 2 + 50, by + bh + 16);
     // thermometer: oil vs limit
-    const tx = 470, tTop = 60, tBot = 250, tAmb = num(v.amb) ?? 35, tMax = num(v.tmax) ?? 90;
+    const tx = 470, tTop = 60, tBot = 250, tAmb = num(v.amb) ?? 35, tMax0 = num(v.tmax) ?? 90, tMax = tMax0 > tAmb ? tMax0 : tAmb + 50;
     const lo = Math.min(tAmb, 0), hi = Math.max(tMax + 20, (r ? Number(r.values[6].value.replace(/,/g, '')) : tMax) + 10);
     const ty = (t: number) => tBot - ((t - lo) / (hi - lo)) * (tBot - tTop);
-    const tOil = r ? Number(r.values[6].value.replace(/,/g, '')) : tAmb;
+    const tOil = Math.max(lo, r ? Number(r.values[6].value.replace(/,/g, '')) : tAmb);
     o += `<rect x="${tx - 8}" y="${tTop}" width="16" height="${tBot - tTop}" rx="8" class="hatch"/>`;
-    o += `<rect x="${tx - 8}" y="${ty(tOil)}" width="16" height="${tBot - ty(tOil)}" rx="8" class="${tOil <= tMax ? 'k5' : 'k2'}"/>`;
+    o += `<rect x="${tx - 8}" y="${ty(tOil)}" width="16" height="${Math.max(0, tBot - ty(tOil))}" rx="8" class="${tOil <= tMax ? 'k5' : 'k2'}"/>`;
     o += line(tx - 16, ty(tMax), tx + 16, ty(tMax), 'k2 stroke-only') + tag(6, tx + 28, ty(tMax)) + text(tx + 40, ty(tMax) + 4, `max ${tMax}`, 'mono');
     o += line(tx - 16, ty(tAmb), tx + 16, ty(tAmb), 'dim') + tag(5, tx + 28, ty(tAmb)) + text(tx + 40, ty(tAmb) + 4, `amb ${tAmb}`, 'mono');
     o += text(tx - 14, ty(tOil) + 4, `${f(tOil, 0)} °C`, 'end mono');
@@ -232,16 +234,16 @@ export const volumeSpec: CalculatorSpec = {
   },
   diagram(v, r0) {
     const r = res(r0 as Result | null);
-    const m = num(v.m) ?? 3, d = num(v.d) ?? 240, hc = num(v.hc) ?? 160, Ls = num(v.Ls) ?? 400, n = num(v.n) ?? 300;
-    const da = d + 2 * m;
-    const lv = oilVolume({ m, da, n, d, Lsump: Ls, Wsump: num(v.Ws) ?? 200, hc });
+    const m = pos(num(v.m), 3), d = pos(num(v.d), 240), Ls = pos(num(v.Ls), 400), n = pos(num(v.n), 300);
+    const da = d + 2 * m, hc = Math.max(pos(num(v.hc), 160), da / 2 + 10);
+    const lv = oilVolume({ m, da, n, d, Lsump: Ls, Wsump: pos(num(v.Ws), 200), hc });
     const W = 560, H = 290, topY = 20, floorY = 250, sc = Math.min(360 / Ls, (floorY - topY) / Math.max(hc + da / 2 + 20, 1));
     const x0 = 60, x1 = x0 + Ls * sc, cx = (x0 + x1) / 2, cy = floorY - hc * sc;
     let o = '';
     // oil band between min and max level
     const yMin = floorY - lv.levelMin * sc, yMax = floorY - lv.levelMax * sc;
-    o += `<rect x="${x0}" y="${yMin}" width="${x1 - x0}" height="${floorY - yMin}" class="k4" opacity=".28"/>`;
-    o += `<rect x="${x0}" y="${yMax}" width="${x1 - x0}" height="${yMin - yMax}" class="k4" opacity=".14"/>`;
+    o += `<rect x="${x0}" y="${yMin}" width="${x1 - x0}" height="${Math.max(0, floorY - yMin)}" class="k4" opacity=".28"/>`;
+    o += `<rect x="${x0}" y="${yMax}" width="${x1 - x0}" height="${Math.max(0, yMin - yMax)}" class="k4" opacity=".14"/>`;
     o += gear(cx, cy, Math.max(8, Math.round(d / m)), (da / 2) * sc, ((d - 2.5 * m) / 2) * sc, Math.PI / 2, 'body2') + circle(cx, cy, 3, 'arrowhead');
     o += spin(cx, cy, Math.max(12, (d / 2) * sc * 0.4), 2);
     // housing walls and floor

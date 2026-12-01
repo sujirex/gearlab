@@ -75,3 +75,24 @@ button, input, select { font: inherit; color: inherit; }
 .dg .tag text { fill: #fff; font-size: 11px; font-weight: 700; text-anchor: middle; }
 .dg .tag.t3 text { fill: var(--bg); }
 .dg .legend { fill: var(--faint); font-size: 10.5px; }
+
+/* ---- Print / PDF: light colours, no controls, source line ---- */
+@media print {
+  :root, :root[data-theme='dark'] {
+    --ink: #0A0B12; --ink-2: #2A2E3A; --muted: #4B5263; --faint: #6B7280;
+    --bg: #FFFFFF; --card: #FFFFFF; --plate: #F3F4F8; --plate-2: #F6F7FA; --border: #D6D9E3; --border-2: #C7CBD6;
+    --action: #6D28D9; --action-tint: #F3EEFF; --action-line: #DDD6FE;
+    --pass: #15803D; --pass-tint: #DCFCE7; --pass-line: #BBF7D0; --pass-ink: #166534;
+    --callout-3: #0A0B12;
+  }
+  html, html[data-theme], body { background: #fff !important; color-scheme: light !important; }
+  .sidebar, .backdrop, .menu-btn, .search, [data-theme-toggle], .skip, .zoom-btn,
+  #forge-trigger, #forge-panel, #forge-btn, #forge-ring1, #forge-ring2 { display: none !important; }
+  .appbar { position: static !important; backdrop-filter: none !important; border-bottom: 1px solid #D6D9E3; }
+  .appbar::after { content: 'gearlab.sujikumar.com'; margin-left: auto; font: 12px var(--font-mono); color: #6B7280; }
+  .main { padding: 12px 0 0 !important; zoom: 0.8; }
+  figure, .value, .verdict, .steps li { break-inside: avoid; }
+  .vgroup-title { break-after: avoid; }
+  a { color: inherit !important; text-decoration: none; }
+  @page { margin: 12mm; }
+}

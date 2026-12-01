@@ -67,6 +67,7 @@ export function mount(spec: CalculatorSpec) {
     setText('[data-r="badge"]', r.status === 'pass' ? 'PASS' : r.status === 'warn' ? 'CHECK' : r.status === 'fail' ? 'FAIL' : 'RESULT');
     setText('[data-r="verdict"]', r.verdict);
     setText('[data-r="hero-value"]', r.hero.value);
+    $('[data-r="hero"]')?.classList.toggle('long', r.hero.value.length > 14);
     setText('[data-r="hero-unit"]', r.hero.unit);
     setText('[data-r="detail"]', r.detail);
     if (r.side) {
@@ -108,8 +109,23 @@ export function mount(spec: CalculatorSpec) {
   root.addEventListener('change', render);
   render();
 
+  // Phones: enlarge the diagram to its drawing size (scroll sideways)
+  root.querySelector<HTMLButtonElement>('[data-zoom]')?.addEventListener('click', (e) => {
+    const btn = e.currentTarget as HTMLButtonElement, fig = btn.closest('figure')!;
+    const on = fig.classList.toggle('zoomed');
+    btn.setAttribute('aria-pressed', String(on));
+    btn.textContent = on ? 'Fit to screen' : 'Enlarge diagram';
+  });
+
   // Page actions
-  document.querySelector('[data-action="print"]')?.addEventListener('click', () => print());
+  document.querySelector('[data-action="print"]')?.addEventListener('click', () => {
+    // put the exact inputs on the printout so it can be reproduced
+    const u = new URL(location.href); u.search = '';
+    for (const [k, x] of Object.entries(read())) if (x !== null) u.searchParams.set(k, typeof x === 'boolean' ? (x ? '1' : '0') : String(x));
+    const src = document.querySelector<HTMLElement>('[data-print-src]');
+    if (src) src.textContent = `Calculated with GearLab on ${new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })} · ${u.toString()}`;
+    print();
+  });
   document.querySelector('[data-action="copy-link"]')?.addEventListener('click', async (e) => {
     const v = read(); const u = new URL(location.href); u.search = '';
     for (const [k, x] of Object.entries(v)) if (x !== null) u.searchParams.set(k, typeof x === 'boolean' ? (x ? '1' : '0') : String(x));

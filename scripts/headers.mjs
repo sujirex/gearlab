@@ -52,6 +52,16 @@ const out = `/*
 
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
+
+/manifest.webmanifest
+  Content-Type: application/manifest+json
 `;
 writeFileSync(join(DIST, '_headers'), out);
-console.log(`_headers written: ${html.length} pages, ${hashes.size} inline script hash(es)`);
+
+// sitemap.xml: every page except the 404
+const site = 'https://gearlab.sujikumar.com';
+const today = new Date().toISOString().slice(0, 10);
+const urls = html.map((f) => f.slice(DIST.length + 1).replace(/\\/g, '/')).filter((f) => f !== '404.html').sort()
+  .map((f) => `  <url><loc>${site}/${f === 'index.html' ? '' : f}</loc><lastmod>${today}</lastmod></url>`);
+writeFileSync(join(DIST, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`);
+console.log(`_headers + sitemap.xml written: ${html.length} pages, ${hashes.size} inline script hash(es)`);

@@ -15,7 +15,7 @@ const { spec } = Astro.props as { spec: CalculatorSpec };
 
 <script>
   import { mount } from '../scripts/calculator';
-  import { loaders } from '../calculators';
+  import { loaders } from '../calculators/loaders';
   const key = document.querySelector<HTMLElement>('[data-calc]')?.dataset.calc;
   if (key && loaders[key]) loaders[key]().then(mount);
 </script>

@@ -22,6 +22,11 @@
     'torsional-stiff': ['📐 What twist per metre is acceptable?', '⚙ Why does a hollow shaft save weight?', '🔩 How do I avoid torsional resonance?'],
     'critical-speed':  ['📐 What is a safe margin from critical speed?', '⚙ How do bearings affect critical speed?', '🔩 Can a shaft run above its critical speed?'],
     'service':       ['📐 KA for ship auxiliary drives?', '⚙ What daily hours affect service factor?', '🔩 How does shock loading change KA?'],
+    'bearing-life':  ['📐 What L10h should I design for?', '⚙ Why is roller life exponent 10/3?', '🔩 How do lubrication and contamination change bearing life?'],
+    'bearing-load':  ['📐 Which bearing should take the axial load?', '⚙ Why does an overhung gear overload the bearing?', '🔩 How does helix angle change bearing loads?'],
+    'shaft-align':   ['📐 Offset vs angular misalignment — which is worse?', '⚙ How do I allow for thermal growth?', '🔩 What is soft foot and how do I check it?'],
+    'unit-conv':     ['📐 Metric vs mechanical horsepower?', '⚙ How to convert kgf·m to N·m?', '🔩 MPa to psi for material data?'],
+    'guide':         ['📐 Why use ISO 54 preferred modules?', '⚙ How do I pick a pressure angle?', '🔩 Planetary ratio rules explained?'],
   };
 
   var DEFAULT_QUESTIONS = ['⚙ How do I choose the right module?', '📐 What is the minimum teeth for no undercut?', '🔩 Which material for a marine gearbox?'];

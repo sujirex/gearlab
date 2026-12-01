@@ -18,7 +18,7 @@ export const shaftDesignSpec: CalculatorSpec = {
     { kind: 'number', id: 'P', label: 'Power P', unit: 'kW', default: 50, min: 0.01, step: 0.1, callout: 1 },
     { kind: 'number', id: 'rpm', label: 'Speed n', unit: 'rpm', default: 1500, min: 1, step: 1, callout: 1 },
     { kind: 'number', id: 'M', label: 'Bending moment M', unit: 'N·m', default: 600, min: 0, step: 1, callout: 2,
-      link: { href: '/#bearings', label: 'Get M from Bearing Loads (soon)' } },
+      link: { href: '/bearing-load.html', label: 'Get M from Bearing Load Analysis' } },
     { kind: 'number', id: 'd', label: 'Selected diameter', unit: 'mm', default: null, min: 1, step: 1, callout: 3, placeholder: 'auto', hint: 'Leave blank to use the next standard size' },
     { kind: 'chips', id: 'load', label: 'Load type', default: 'steady', options: [
       { value: 'steady', label: 'Steady', sub: 'Km 1.5 · Kt 1.0' },

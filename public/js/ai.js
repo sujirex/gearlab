@@ -25,6 +25,10 @@
     'bearing-life':  ['📐 What L10h should I design for?', '⚙ Why is roller life exponent 10/3?', '🔩 How do lubrication and contamination change bearing life?'],
     'bearing-load':  ['📐 Which bearing should take the axial load?', '⚙ Why does an overhung gear overload the bearing?', '🔩 How does helix angle change bearing loads?'],
     'shaft-align':   ['📐 Offset vs angular misalignment — which is worse?', '⚙ How do I allow for thermal growth?', '🔩 What is soft foot and how do I check it?'],
+    'oil-viscosity': ['📐 VG 220 or VG 320 for my gearbox?', '⚙ Mineral vs synthetic gear oil?', '🔩 What viscosity at operating temperature is enough?'],
+    'thermal-rating':['📐 How do I lower gearbox oil temperature?', '⚙ When do I need an oil cooler?', '🔩 Does a shaft fan really help?'],
+    'oil-volume':    ['📐 How deep should the gear dip in oil?', '⚙ Why is the running oil level lower?', '🔩 Splash or force-feed lubrication?'],
+    'churning-loss': ['📐 How much does oil level change churning loss?', '⚙ Does thinner oil reduce churning?', '🔩 Churning vs mesh losses — which is bigger?'],
     'unit-conv':     ['📐 Metric vs mechanical horsepower?', '⚙ How to convert kgf·m to N·m?', '🔩 MPa to psi for material data?'],
     'guide':         ['📐 Why use ISO 54 preferred modules?', '⚙ How do I pick a pressure angle?', '🔩 Planetary ratio rules explained?'],
   };

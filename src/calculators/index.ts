@@ -5,6 +5,7 @@ import { powerDriveSpecs } from './power-drive';
 import { analysisSpecs } from './analysis';
 import { shaftSpecs } from './shafts';
 import { bearingSpecs } from './bearings';
+import { lubricationSpecs } from './lubrication';
 
-export const SPECS: CalculatorSpec[] = [...gearGeometrySpecs, ...powerDriveSpecs, ...analysisSpecs, ...shaftSpecs, ...bearingSpecs];
+export const SPECS: CalculatorSpec[] = [...gearGeometrySpecs, ...powerDriveSpecs, ...analysisSpecs, ...shaftSpecs, ...bearingSpecs, ...lubricationSpecs];
 

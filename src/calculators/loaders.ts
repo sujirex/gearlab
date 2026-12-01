@@ -19,4 +19,8 @@ export const loaders: Record<string, () => Promise<CalculatorSpec>> = {
   'bearing-life': from(() => import('./bearings'), 'bearingLifeSpec'),
   'bearing-load': from(() => import('./bearings'), 'bearingLoadSpec'),
   'shaft-align': from(() => import('./bearings'), 'alignSpec'),
+  'oil-viscosity': from(() => import('./lubrication'), 'viscositySpec'),
+  'thermal-rating': from(() => import('./lubrication'), 'thermalSpec'),
+  'oil-volume': from(() => import('./lubrication'), 'volumeSpec'),
+  'churning-loss': from(() => import('./lubrication'), 'churnSpec'),
 };

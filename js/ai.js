@@ -1,4 +1,4 @@
-/* ===== GearLab — FORGE AI Widget ===== */
+/* ===== GearLab — Pinion AI Widget (internal ids keep the old forge- prefix) ===== */
 /* Floating engineering AI assistant. Injected by common.js on every page. */
 /* Calls /api/gear-ai (Cloudflare Pages Function) with page context.       */
 
@@ -297,7 +297,7 @@
     if (role === 'assistant') {
       var avatar = document.createElement('div');
       avatar.className = 'forge-mini-avatar';
-      avatar.textContent = '👑';
+      avatar.textContent = '⚙️';
       row.appendChild(avatar);
     }
 
@@ -323,7 +323,7 @@
     typingRow.className = 'forge-row assistant';
     var avatar = document.createElement('div');
     avatar.className = 'forge-mini-avatar';
-    avatar.textContent = '👑';
+    avatar.textContent = '⚙️';
     var indicator = document.createElement('div');
     indicator.className = 'forge-typing';
     [0, 1, 2].forEach(function(i) {
@@ -383,16 +383,17 @@
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ messages: messages.slice(), page: page }),
     })
-      .then(function(r) { return r.json(); })
+      // A failed request may return a non-JSON error page; treat that as "unavailable"
+      .then(function(r) { return r.json().catch(function() { return {}; }); })
       .then(function(data) {
         hideTyping();
-        var reply = data.reply || 'Sorry, something went wrong.';
+        var reply = data.reply || 'Pinion is unavailable right now. Please try again in a minute.';
         messages.push({ role: 'assistant', content: reply });
         addMessage('assistant', reply);
       })
       .catch(function() {
         hideTyping();
-        addMessage('assistant', 'Connection error. Please try again.');
+        addMessage('assistant', 'Connection error. Please check your internet and try again.');
       })
       .finally(function() {
         isLoading = false;
@@ -415,7 +416,7 @@
     isOpen = false;
     panel.style.display = 'none';
     forgeBtn.classList.remove('open');
-    forgeBtn.innerHTML = '<span style="font-size:18px">👑</span><span>Ask REX</span>';
+    forgeBtn.innerHTML = '<span style="font-size:18px">⚙️</span><span>Ask Pinion</span>';
     if (triggerRing1) { triggerRing1.style.display = ''; triggerRing2.style.display = ''; }
   }
 
@@ -430,7 +431,7 @@
     panel = document.createElement('div');
     panel.id = 'forge-panel';
     panel.setAttribute('role', 'dialog');
-    panel.setAttribute('aria-label', 'REX — GearLab Engineering AI');
+    panel.setAttribute('aria-label', 'Pinion — GearLab Engineering AI');
     panel.style.display = 'none';
 
     // Border ring
@@ -447,12 +448,12 @@
 
     var avatar = document.createElement('div');
     avatar.id = 'forge-avatar';
-    avatar.textContent = '👑';
+    avatar.textContent = '⚙️';
 
     var nameWrap = document.createElement('div');
     var nameEl = document.createElement('div');
     nameEl.id = 'forge-name';
-    nameEl.textContent = 'REX';
+    nameEl.textContent = 'Pinion';
     var subEl = document.createElement('div');
     subEl.id = 'forge-subtitle';
     subEl.textContent = 'GearLab Engineering AI';
@@ -475,7 +476,7 @@
     var closeBtn = document.createElement('button');
     closeBtn.id = 'forge-close';
     closeBtn.textContent = '✕';
-    closeBtn.setAttribute('aria-label', 'Close REX');
+    closeBtn.setAttribute('aria-label', 'Close Pinion');
     closeBtn.onclick = closePanel;
 
     headerRight.appendChild(onlineDiv);
@@ -500,7 +501,7 @@
     inputEl = document.createElement('input');
     inputEl.id = 'forge-input';
     inputEl.type = 'text';
-    inputEl.placeholder = 'Ask REX anything…';
+    inputEl.placeholder = 'Ask Pinion anything…';
     inputEl.setAttribute('aria-label', 'Engineering question');
     inputEl.onkeydown = function(e) {
       if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
@@ -529,8 +530,8 @@
 
     forgeBtn = document.createElement('button');
     forgeBtn.id = 'forge-btn';
-    forgeBtn.setAttribute('aria-label', 'Open REX — GearLab AI');
-    forgeBtn.innerHTML = '<span style="font-size:18px">👑</span><span>Ask REX</span>';
+    forgeBtn.setAttribute('aria-label', 'Open Pinion — GearLab AI');
+    forgeBtn.innerHTML = '<span style="font-size:18px">⚙️</span><span>Ask Pinion</span>';
     forgeBtn.onclick = function() { isOpen ? closePanel() : openPanel(); };
 
     trigger.appendChild(triggerRing1);
@@ -539,7 +540,7 @@
     document.body.appendChild(trigger);
 
     // Welcome message + suggestions
-    addMessage('assistant', 'Hey! I\'m REX — GearLab\'s engineering AI. I know ISO 6336, AGMA 2001, gear formulas, materials, and service factors inside out. Ask me anything about your design. 👑');
+    addMessage('assistant', 'Hey! I\'m Pinion — GearLab\'s engineering AI. I know ISO 6336, AGMA 2001, gear formulas, materials, and service factors inside out. Ask me anything about your design. ⚙️');
     addSuggestions();
   }
 

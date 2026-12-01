@@ -1,8 +1,9 @@
 // Cloudflare Pages Function — POST /api/gear-ai
-// GearLab FORGE: gear engineering AI assistant
-// HF_TOKEN set as Pages secret in Cloudflare dashboard
+// GearLab Pinion: gear engineering AI assistant
+// Runs on Cloudflare Workers AI via the Pages binding "AI" (Settings > Bindings > Workers AI).
+// Free allocation: 10,000 neurons/day. No API token needed.
 
-const SYSTEM_PROMPT = `You are FORGE, the engineering AI assistant built into GearLab (gearlab.sujikumar.com).
+const SYSTEM_PROMPT = `You are Pinion, the engineering AI assistant built into GearLab (gearlab.sujikumar.com).
 You specialise in gear design, analysis, standards interpretation, and troubleshooting.
 Always answer from engineering first principles with reference to ISO 6336, AGMA 2001, DIN 780, and ISO 54 where applicable.
 Never invent values. If a calculation is needed, show the formula and result clearly.
@@ -118,69 +119,54 @@ For shipboard gearboxes: always use KA ≥ 1.75, design for 100,000-hour L10 bea
 use marine-grade gear oil ISO VG 220–460, verify thermal rating for enclosed spaces,
 and comply with classification society rules (IRS / BV / DNV GL / LR).`;
 
-export const onRequestPost = async (context) => {
-  const { request, env } = context;
+const MODEL = '@cf/meta/llama-3.1-8b-instruct-fp8-fast'
 
-  const cors = {
-    'Access-Control-Allow-Origin': '*',
-    'Content-Type': 'application/json',
-  };
+// Abuse limits: keep requests small so the free daily AI allocation is not drained
+const MAX_MESSAGES = 10      // only the most recent turns are sent to the model
+const MAX_CHARS    = 2000    // per message
+
+const JSON_HEADERS = { 'Content-Type': 'application/json' }
+const reply = (body, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: JSON_HEADERS })
+
+export const onRequestPost = async (context) => {
+  const { request, env } = context
 
   try {
-    const { messages, page } = await request.json();
+    const { messages, page } = await request.json()
 
-    if (!messages || !Array.isArray(messages) || messages.length === 0) {
-      return new Response(JSON.stringify({ error: 'Invalid messages' }), { status: 400, headers: cors });
+    if (!Array.isArray(messages) || messages.length === 0) {
+      return reply({ error: 'Invalid messages' }, 400)
+    }
+    if (!env.AI) {
+      return reply({ error: 'AI service not configured' }, 500)
     }
 
-    if (!env.HF_TOKEN) {
-      return new Response(JSON.stringify({ error: 'AI service not configured' }), { status: 500, headers: cors });
-    }
+    // Only user/assistant turns from the browser; the system prompt is ours alone
+    const clean = messages
+      .filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
+      .slice(-MAX_MESSAGES)
+      .map(m => ({ role: m.role, content: m.content.slice(0, MAX_CHARS) }))
+    if (clean.length === 0) return reply({ error: 'Invalid messages' }, 400)
 
-    // Prepend page context as the first system message addition
-    const pageContext = page
-      ? `\n\nCURRENT PAGE: The user is on the "${page.label}" calculator (key: ${page.key}). Tailor your answer to this context where relevant.`
-      : '';
+    const label = page && typeof page.label === 'string' ? page.label.slice(0, 60) : ''
+    const key   = page && typeof page.key === 'string' ? page.key.slice(0, 40) : ''
+    const pageContext = label
+      ? `\n\nCURRENT PAGE: The user is on the "${label}" calculator (key: ${key}). Tailor your answer to this context where relevant.`
+      : ''
 
-    const response = await fetch('https://router.huggingface.co/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${env.HF_TOKEN}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'meta-llama/Llama-3.1-8B-Instruct',
-        messages: [
-          { role: 'system', content: SYSTEM_PROMPT + pageContext },
-          ...messages,
-        ],
-        max_tokens: 450,
-        temperature: 0.2,
-      }),
-    });
+    const result = await env.AI.run(MODEL, {
+      messages: [{ role: 'system', content: SYSTEM_PROMPT + pageContext }, ...clean],
+      max_tokens: 450,
+      temperature: 0.2,
+    })
 
-    if (!response.ok) {
-      const err = await response.text();
-      console.error('HF error:', response.status, err);
-      return new Response(JSON.stringify({ error: 'AI service unavailable' }), { status: 502, headers: cors });
-    }
-
-    const data = await response.json();
-    const reply = data.choices?.[0]?.message?.content ?? 'Sorry, I could not generate a response.';
-
-    return new Response(JSON.stringify({ reply }), { status: 200, headers: cors });
+    const text = (result && typeof result.response === 'string') ? result.response.trim() : ''
+    return reply({ reply: text || 'Sorry, I could not generate a response.' })
 
   } catch (err) {
-    console.error('gear-ai error:', err);
-    return new Response(JSON.stringify({ error: 'Internal server error' }), { status: 500, headers: cors });
+    console.error('gear-ai error:', err)
+    // 200 + error field: a 5xx can be replaced by a Cloudflare error page on the custom domain
+    return reply({ error: 'AI service unavailable', reply: 'Pinion is unavailable right now. Please try again in a minute.' })
   }
-};
-
-export const onRequestOptions = async () => new Response(null, {
-  status: 204,
-  headers: {
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type',
-  },
-});
+}

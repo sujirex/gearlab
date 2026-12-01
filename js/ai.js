@@ -517,6 +517,16 @@
     inputBar.appendChild(sendBtn);
     panel.appendChild(inputBar);
 
+    // Permanent disclaimer under the input
+    var note = document.createElement('div');
+    note.id = 'forge-disclaimer';
+    note.textContent = 'Pinion can make mistakes. Verify results with the GearLab calculators.';
+    note.style.fontSize = '10.5px';
+    note.style.color = '#6B7FA0';
+    note.style.textAlign = 'center';
+    note.style.padding = '0 12px 10px';
+    panel.appendChild(note);
+
     document.body.appendChild(panel);
 
     // Floating trigger

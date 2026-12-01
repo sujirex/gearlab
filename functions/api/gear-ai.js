@@ -1,3 +1,5 @@
+import { parseSizing, sizingReply } from '../_lib/sizing.js'
+
 // Cloudflare Pages Function — POST /api/gear-ai
 // GearLab Pinion: gear engineering AI assistant
 // Runs on Cloudflare Workers AI via the Pages binding "AI" (Settings > Bindings > Workers AI).
@@ -9,6 +11,7 @@ Always answer from engineering first principles with reference to ISO 6336, AGMA
 Never invent values. If a calculation is needed, show the formula and result clearly.
 
 ## CALCULATION SAFETY — most important rule
+(Module-sizing questions with power, speed and teeth are answered by GearLab's own code before they reach you.)
 You are a language model and cannot do multi-step engineering arithmetic reliably.
 GearLab's calculators compute exactly. Therefore:
 - You MAY do ONE single-step calculation when all its inputs are given, e.g.
@@ -169,6 +172,11 @@ export const onRequestPost = async (context) => {
       .slice(-MAX_MESSAGES)
       .map(m => ({ role: m.role, content: m.content.slice(0, MAX_CHARS) }))
     if (clean.length === 0) return reply({ error: 'Invalid messages' }, 400)
+
+    // Sizing questions are answered by code, never by the language model
+    const userTexts = clean.filter(m => m.role === 'user').map(m => m.content)
+    const sizing = parseSizing(userTexts)
+    if (sizing) return reply({ reply: sizingReply(sizing), source: 'calculator' })
 
     const label = page && typeof page.label === 'string' ? page.label.slice(0, 60) : ''
     const key   = page && typeof page.key === 'string' ? page.key.slice(0, 40) : ''

@@ -29,8 +29,8 @@ export const TOOLS: Tool[] = [
   { key: 'thermal-rating', title: 'Thermal Rating', href: '/thermal-rating.html', section: 'Lubrication', status: 'new', keywords: 'heat oil temperature cooling' },
   { key: 'oil-volume', title: 'Oil Volume', href: '/oil-volume.html', section: 'Lubrication', status: 'new', keywords: 'oil level immersion sump litres' },
   { key: 'churning-loss', title: 'Churning Loss', href: '/churning-loss.html', section: 'Lubrication', status: 'new', keywords: 'changenet splash no-load loss' },
-  { key: 'material-sel', title: 'Material Selector', href: '#', section: 'Materials', status: 'soon' },
-  { key: 'hardness-conv', title: 'Hardness Converter', href: '#', section: 'Materials', status: 'soon' },
+  { key: 'material-sel', title: 'Material Selector', href: '/material-selector.html', section: 'Materials', status: 'new', keywords: 'iso 6336-5 case hardened nitrided induction steel' },
+  { key: 'hardness-conv', title: 'Hardness Converter', href: '/hardness-converter.html', section: 'Materials', status: 'new', keywords: 'hrc hv hb hrb brinell vickers rockwell' },
   { key: 'unit-conv', title: 'Unit Converter', href: '/unit-converter.html', section: 'Tools', status: 'new' },
   { key: 'guide', title: 'Guide', href: '/guide.html', section: 'Tools', status: 'new' },
 ];

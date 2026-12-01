@@ -23,4 +23,6 @@ export const loaders: Record<string, () => Promise<CalculatorSpec>> = {
   'thermal-rating': from(() => import('./lubrication'), 'thermalSpec'),
   'oil-volume': from(() => import('./lubrication'), 'volumeSpec'),
   'churning-loss': from(() => import('./lubrication'), 'churnSpec'),
+  'hardness-conv': from(() => import('./materials'), 'hardnessSpec'),
+  'material-sel': from(() => import('./materials'), 'materialSpec'),
 };

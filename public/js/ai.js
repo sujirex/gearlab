@@ -29,6 +29,8 @@
     'thermal-rating':['📐 How do I lower gearbox oil temperature?', '⚙ When do I need an oil cooler?', '🔩 Does a shaft fan really help?'],
     'oil-volume':    ['📐 How deep should the gear dip in oil?', '⚙ Why is the running oil level lower?', '🔩 Splash or force-feed lubrication?'],
     'churning-loss': ['📐 How much does oil level change churning loss?', '⚙ Does thinner oil reduce churning?', '🔩 Churning vs mesh losses — which is bigger?'],
+    'material-sel':  ['📐 Case hardened or nitrided — which for my gears?', '⚙ What does ISO 6336-5 grade MQ mean?', '🔩 Through hardened wheel with a hardened pinion?'],
+    'hardness-conv': ['📐 How accurate is HRC to HV conversion?', '⚙ Why can\'t Brinell measure hard gears?', '🔩 What surface hardness for case hardened gears?'],
     'unit-conv':     ['📐 Metric vs mechanical horsepower?', '⚙ How to convert kgf·m to N·m?', '🔩 MPa to psi for material data?'],
     'guide':         ['📐 Why use ISO 54 preferred modules?', '⚙ How do I pick a pressure angle?', '🔩 Planetary ratio rules explained?'],
   };

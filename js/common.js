@@ -130,17 +130,37 @@ function buildNav(activeKey) {
   var match = NAV.find(function(n) { return n.key === activeKey; });
   var pageName = match ? match.label : 'GearLab';
 
-  var navHtml = NAV.map(function(n) {
-    var sec = n.section ? '<div class="sidebar-section">' + n.section + '</div>' : '';
-    var soonBadge = n.soon ? '<span class="nav-badge-soon">Soon</span>' : '';
-    var cls = 'nav-item' + (activeKey === n.key ? ' active' : '') + (n.soon ? ' soon' : '');
-    var href = n.soon ? '#' : n.href;
-    var oc = n.soon ? ' onclick="return false"' : '';
-    return sec
-      + '<a href="' + href + '"' + oc + ' class="' + cls + '">'
-      + '<span class="nav-icon">' + navIcon(n.icon) + '</span>'
-      + n.label + soonBadge + '</a>';
-  }).join('');
+  // Group NAV into sections; live items only (coming-soon pages are listed on the dashboard)
+  function navLink(n) {
+    return '<a href="' + n.href + '" class="nav-item' + (activeKey === n.key ? ' active' : '') + '" data-label="' + n.label.toLowerCase() + '">'
+      + '<span class="nav-icon">' + navIcon(n.icon) + '</span>' + n.label + '</a>';
+  }
+  var groups = [], top = [];
+  NAV.forEach(function(n) {
+    if (n.section) groups.push({ title: n.section, items: [] });
+    (groups.length ? groups[groups.length - 1].items : top).push(n);
+  });
+  var openSaved = {};
+  try { openSaved = JSON.parse(localStorage.getItem('gl-nav-open') || '{}'); } catch (e) {}
+  var navHtml = '<div class="nav-search"><input id="nav-search" type="search" placeholder="Find a calculator…" aria-label="Find a calculator" autocomplete="off"/><kbd>/</kbd></div>'
+    + top.map(navLink).join('')
+    + groups.map(function(g) {
+      var live = g.items.filter(function(n) { return !n.soon; });
+      var soon = g.items.length - live.length;
+      var slug = g.title.toLowerCase().replace(/[^a-z]+/g, '-');
+      if (!live.length) {
+        return '<div class="nav-group soon-group"><div class="nav-group-head" aria-disabled="true">' + g.title
+          + '<span class="nav-group-soon">Soon</span></div></div>';
+      }
+      var hasActive = live.some(function(n) { return n.key === activeKey; });
+      var open = hasActive || openSaved[slug] === true;
+      return '<div class="nav-group' + (open ? ' open' : '') + '" data-group="' + slug + '">'
+        + '<button type="button" class="nav-group-head" aria-expanded="' + open + '">' + g.title
+        + '<span class="nav-group-count">' + live.length + (soon ? '+' + soon : '') + '</span>'
+        + '<svg class="nav-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>'
+        + '<div class="nav-group-items">' + live.map(navLink).join('')
+        + (soon ? '<div class="nav-soon-note">+' + soon + ' coming soon</div>' : '') + '</div></div>';
+    }).join('');
 
   var sidebar = '<nav class="sidebar">'
     + '<a class="sidebar-logo" href="index.html" style="text-decoration:none"><img src="favicon.svg" alt="SS emblem" width="36" height="36">'
@@ -166,6 +186,8 @@ function buildNav(activeKey) {
     document.body.insertAdjacentHTML('beforeend', '<div id="toast-container"></div>');
   }
 
+  initNav();
+
   // Expose current page context for FORGE AI widget
   window.GEARLAB_PAGE = { key: activeKey, label: pageName };
 
@@ -173,6 +195,53 @@ function buildNav(activeKey) {
   var forgeScript = document.createElement('script');
   forgeScript.src = 'js/ai.js';
   document.body.appendChild(forgeScript);
+}
+
+/* ---- Sidebar behaviour: collapsible groups, search, scroll memory ---- */
+function initNav() {
+  var sb = document.querySelector('.sidebar');
+  if (!sb) return;
+  function saveOpen() {
+    var st = {};
+    sb.querySelectorAll('.nav-group[data-group]').forEach(function(g) { st[g.dataset.group] = g.classList.contains('open'); });
+    try { localStorage.setItem('gl-nav-open', JSON.stringify(st)); } catch (e) {}
+  }
+  sb.querySelectorAll('.nav-group[data-group] .nav-group-head').forEach(function(h) {
+    h.addEventListener('click', function() {
+      var g = h.parentElement, open = !g.classList.contains('open');
+      g.classList.toggle('open', open); h.setAttribute('aria-expanded', open); saveOpen();
+    });
+  });
+  // Search: filters items, opens matching groups, restores state when cleared
+  var q = document.getElementById('nav-search');
+  if (q) {
+    q.addEventListener('input', function() {
+      var t = q.value.trim().toLowerCase();
+      sb.classList.toggle('searching', !!t);
+      sb.querySelectorAll('.nav-item[data-label]').forEach(function(a) { a.classList.toggle('nav-hide', !!t && a.dataset.label.indexOf(t) < 0); });
+      sb.querySelectorAll('.nav-group').forEach(function(g) {
+        var any = g.querySelector('.nav-item[data-label]:not(.nav-hide)');
+        g.classList.toggle('nav-hide', !!t && !any);
+        g.classList.toggle('match', !!t && !!any);
+      });
+    });
+    q.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') { var first = sb.querySelector('.nav-item[data-label]:not(.nav-hide)'); if (first) location.href = first.getAttribute('href'); }
+      if (e.key === 'Escape') { q.value = ''; q.dispatchEvent(new Event('input')); q.blur(); }
+    });
+    document.addEventListener('keydown', function(e) {
+      var tag = (document.activeElement && document.activeElement.tagName) || '';
+      if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(tag)) { e.preventDefault(); if (window.innerWidth <= 900) toggleMenu(true); q.focus(); }
+    });
+  }
+  // Keep the sidebar where the user left it between pages
+  try { var y = sessionStorage.getItem('gl-nav-scroll'); if (y !== null) sb.scrollTop = parseInt(y, 10) || 0; } catch (e) {}
+  var act = sb.querySelector('.nav-item.active');
+  if (act) {
+    var r = act.getBoundingClientRect(), sr = sb.getBoundingClientRect();
+    if (r.top < sr.top + 60 || r.bottom > sr.bottom - 60) act.scrollIntoView({ block: 'center' });
+  }
+  window.addEventListener('pagehide', function() { try { sessionStorage.setItem('gl-nav-scroll', String(sb.scrollTop)); } catch (e) {} });
 }
 
 /* ---- Math helpers ---- */
